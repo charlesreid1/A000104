@@ -9,13 +9,14 @@
 pub mod bfile;
 pub mod brute;
 pub mod checkpoint;
+pub mod combine;
 pub mod ring;
 pub mod search;
 pub mod spill;
 pub mod tm;
 
 use checkpoint::Checkpoint;
-use ring::{Mod61, Ring, WithRing16, Wrap64, crt, crt_many, moduli_16, with_ring_16};
+use ring::{MODULI_16, Mod61, Ring, WithRing16, Wrap64, crt, crt_many, moduli_16, with_ring_16};
 use std::collections::BTreeMap;
 
 /// Largest n the transfer matrix supports (strips of up to `tm::MAX_STRIP` rows).
@@ -51,6 +52,76 @@ fn needs_mod61(n: usize) -> bool {
     n > 31
 }
 
+/// The modulus of one sweep: 2^64, 2^61 - 1, or one of the 16-bit moduli.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Modulus {
+    M64,
+    M61,
+    M16(u32),
+}
+
+impl Modulus {
+    /// "2^64", "2^61-1" or a 16-bit modulus, as file names and `--modulus` give it.
+    pub fn parse(s: &str) -> Option<Modulus> {
+        match s {
+            "2^64" => Some(Modulus::M64),
+            "2^61-1" => Some(Modulus::M61),
+            _ => s
+                .parse()
+                .ok()
+                .filter(|m| MODULI_16.contains(m))
+                .map(Modulus::M16),
+        }
+    }
+
+    pub fn name(self) -> String {
+        match self {
+            Modulus::M64 => "2^64".into(),
+            Modulus::M61 => "2^61-1".into(),
+            Modulus::M16(m) => m.to_string(),
+        }
+    }
+
+    /// "mod 2^64", "mod 2^61 - 1" or "mod 65521", for progress lines.
+    pub fn label(self) -> String {
+        match self {
+            Modulus::M61 => "mod 2^61 - 1".into(),
+            m => format!("mod {}", m.name()),
+        }
+    }
+}
+
+/// The sweeps `counts` takes for n, in the order they run.
+pub fn moduli(n: usize, counts: Counts) -> Vec<Modulus> {
+    match counts {
+        Counts::Bits64 if needs_mod61(n) => vec![Modulus::M64, Modulus::M61],
+        Counts::Bits64 => vec![Modulus::M64],
+        Counts::Bits16 => moduli_16(n).iter().map(|&m| Modulus::M16(m)).collect(),
+    }
+}
+
+/// Something to run with the ring of a modulus.
+pub trait WithRing {
+    type Out;
+    fn run<R: Ring>(self, m: Modulus) -> Self::Out;
+}
+
+/// Runs `job` with the ring of `m`.
+pub fn with_ring<J: WithRing>(m: Modulus, job: J) -> J::Out {
+    struct Sixteen<J>(J, Modulus);
+    impl<J: WithRing> WithRing16 for Sixteen<J> {
+        type Out = J::Out;
+        fn run<R: Ring>(self, _: u32) -> J::Out {
+            self.0.run::<R>(self.1)
+        }
+    }
+    match m {
+        Modulus::M64 => job.run::<Wrap64>(m),
+        Modulus::M61 => job.run::<Mod61>(m),
+        Modulus::M16(x) => with_ring_16(x, Sixteen(job, m)).expect("a 16-bit modulus"),
+    }
+}
+
 /// Runs the transfer matrix in the runs `counts` takes for n and combines them by the CRT.
 /// Strips finished in `checkpoint` are read, not run.
 pub fn fixed_counts(
@@ -61,48 +132,50 @@ pub fn fixed_counts(
     checkpoint: Option<&Checkpoint>,
 ) -> FixedCounts {
     assert!(n <= MAX_N, "n = {n} is past the largest supported, {MAX_N}");
-    if counts == Counts::Bits16 {
-        return fixed_counts_16(n, merge, limit, checkpoint);
+    struct Sweep<'a> {
+        n: usize,
+        merge: bool,
+        limit: Option<&'a tm::Limit<'a>>,
+        checkpoint: Option<&'a Checkpoint>,
     }
-    let a = tm::fixed_with::<Wrap64>(n, merge, limit, checkpoint, progress("mod 2^64"));
-    let b = needs_mod61(n)
-        .then(|| tm::fixed_with::<Mod61>(n, merge, limit, checkpoint, progress("mod 2^61 - 1")));
-    FixedCounts {
-        f: combine(&a.f, b.as_ref().map(|b| &b.f[..])),
-        r2_parts: std::array::from_fn(|i| combine(&a.r2[i], b.as_ref().map(|b| &b.r2[i][..]))),
-        steps: a.steps,
-        peak: a.peak,
+    impl WithRing for Sweep<'_> {
+        type Out = Residues;
+        fn run<R: Ring>(self, m: Modulus) -> Residues {
+            let fx = tm::fixed_with::<R>(
+                self.n,
+                self.merge,
+                self.limit,
+                self.checkpoint,
+                progress(&m.label()),
+            );
+            Residues::of(&fx)
+        }
     }
+    let runs: Vec<(Modulus, Residues)> = moduli(n, counts)
+        .into_iter()
+        .map(|m| {
+            let job = Sweep {
+                n,
+                merge,
+                limit,
+                checkpoint,
+            };
+            (m, with_ring(m, job))
+        })
+        .collect();
+    exact(n, &runs)
 }
 
-/// One 16-bit sweep's F and R2 by center, as residues.
-struct Residues {
+/// One sweep's F and R2 by center, as residues.
+pub struct Residues {
     f: Vec<u64>,
     r2: [Vec<u64>; 4],
     steps: u64,
     peak: usize,
 }
 
-/// A 16-bit sweep to n modulo the ring's modulus.
-struct Sweep16<'a> {
-    n: usize,
-    merge: bool,
-    limit: Option<&'a tm::Limit<'a>>,
-    checkpoint: Option<&'a Checkpoint>,
-}
-
-impl WithRing16 for Sweep16<'_> {
-    type Out = Residues;
-
-    fn run<R: Ring>(self, modulus: u32) -> Residues {
-        let label = format!("mod {modulus}");
-        let fx = tm::fixed_with::<R>(
-            self.n,
-            self.merge,
-            self.limit,
-            self.checkpoint,
-            progress(&label),
-        );
+impl Residues {
+    pub fn of<R: Ring>(fx: &tm::Fixed<R>) -> Residues {
         let res = |v: &[R]| v.iter().map(|x| x.residue()).collect();
         Residues {
             f: res(&fx.f),
@@ -113,40 +186,27 @@ impl WithRing16 for Sweep16<'_> {
     }
 }
 
-/// Runs the sweep once per 16-bit modulus that n needs, one after another, and combines them.
-fn fixed_counts_16(
-    n: usize,
-    merge: bool,
-    limit: Option<&tm::Limit>,
-    checkpoint: Option<&Checkpoint>,
-) -> FixedCounts {
-    let runs: Vec<(u64, Residues)> = moduli_16(n)
-        .iter()
-        .map(|&m| {
-            let job = Sweep16 {
-                n,
-                merge,
-                limit,
-                checkpoint,
-            };
-            (m as u64, with_ring_16(m, job).unwrap())
-        })
-        .collect();
-    let exact = |pick: &dyn Fn(&Residues) -> &[u64]| -> Vec<u128> {
-        (0..=n)
-            .map(|w| {
-                crt_many(
-                    &runs
-                        .iter()
-                        .map(|(m, r)| (*m, pick(r)[w]))
-                        .collect::<Vec<_>>(),
-                )
-            })
-            .collect()
+/// Exact F and R2 by center from the sweeps of `moduli(n, counts)`, by the CRT.
+pub fn exact(n: usize, runs: &[(Modulus, Residues)]) -> FixedCounts {
+    let value = |pick: &dyn Fn(&Residues) -> &[u64], w: usize| -> u128 {
+        match runs {
+            [(Modulus::M64, a)] => pick(a)[w] as u128,
+            [(Modulus::M64, a), (Modulus::M61, b)] => crt(pick(a)[w], pick(b)[w]),
+            _ => crt_many(
+                &runs
+                    .iter()
+                    .map(|(m, r)| match m {
+                        Modulus::M16(x) => (*x as u64, pick(r)[w]),
+                        _ => panic!("16-bit moduli only past one sweep mod 2^64"),
+                    })
+                    .collect::<Vec<_>>(),
+            ),
+        }
     };
+    let all = |pick: &dyn Fn(&Residues) -> &[u64]| (0..=n).map(|w| value(pick, w)).collect();
     FixedCounts {
-        f: exact(&|r| &r.f),
-        r2_parts: std::array::from_fn(|i| exact(&|r| &r.r2[i])),
+        f: all(&|r| &r.f),
+        r2_parts: std::array::from_fn(|i| all(&|r| &r.r2[i])),
         steps: runs[0].1.steps,
         peak: runs[0].1.peak,
     }
@@ -154,24 +214,20 @@ fn fixed_counts_16(
 
 /// What `checkpoint` holds of `fixed_counts`'s sweeps, for the "# resuming" line.
 pub fn resume_summary(checkpoint: &Checkpoint, n: usize, counts: Counts) -> String {
+    describe_sweeps(checkpoint, n, &moduli(n, counts))
+}
+
+/// What `checkpoint` holds of the sweeps to n in `moduli`, for the "# resuming" line.
+pub fn describe_sweeps(checkpoint: &Checkpoint, n: usize, moduli: &[Modulus]) -> String {
     struct Describe<'a>(&'a Checkpoint, usize);
-    impl WithRing16 for Describe<'_> {
+    impl WithRing for Describe<'_> {
         type Out = String;
-        fn run<R: Ring>(self, modulus: u32) -> String {
-            self.0.describe::<R>(&format!("mod {modulus}"), self.1)
+        fn run<R: Ring>(self, m: Modulus) -> String {
+            self.0.describe::<R>(&m.label(), self.1)
         }
     }
-    if counts == Counts::Bits16 {
-        let parts = moduli_16(n)
-            .iter()
-            .map(|&m| with_ring_16(m, Describe(checkpoint, n)).unwrap());
-        return parts.collect::<Vec<_>>().join("; ");
-    }
-    let mut parts = vec![checkpoint.describe::<Wrap64>("mod 2^64", n)];
-    if needs_mod61(n) {
-        parts.push(checkpoint.describe::<Mod61>("mod 2^61 - 1", n));
-    }
-    parts.join("; ")
+    let parts = moduli.iter().map(|&m| with_ring(m, Describe(checkpoint, n)));
+    parts.collect::<Vec<_>>().join("; ")
 }
 
 /// A stderr line per finished strip: its height, state-steps, peak states and elapsed time,
@@ -198,13 +254,6 @@ pub fn progress<R>(label: &str) -> impl Fn(usize, &tm::Strip<R>) + use<R> {
             s.peak,
             start.elapsed().as_secs_f64()
         )
-    }
-}
-
-fn combine(a: &[Wrap64], b: Option<&[Mod61]>) -> Vec<u128> {
-    match b {
-        None => a.iter().map(|x| x.0 as u128).collect(),
-        Some(b) => a.iter().zip(b).map(|(x, y)| crt(x.0, y.0)).collect(),
     }
 }
 

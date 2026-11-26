@@ -1610,7 +1610,6 @@ pub fn fixed<R: Ring>(n: usize, merge: bool) -> Fixed<R> {
 
 /// As `fixed`, spilling to disk under `limit`, reading finished strips from `checkpoint` and
 /// saving the others there, and calling `done(w, strip)` after each strip it runs.
-#[allow(clippy::needless_range_loop)] // one index into several tables
 pub fn fixed_with<R: Ring>(
     n: usize,
     merge: bool,
@@ -1623,28 +1622,47 @@ pub fn fixed_with<R: Ring>(
         hmax <= MAX_STRIP,
         "n = {n} needs strips wider than {MAX_STRIP}"
     );
-    let strips: Vec<(usize, Strip<R>)> = (1..=hmax)
-        .map(|w| {
-            if let Some(s) = checkpoint.and_then(|ck| ck.read_strip(w, n, merge)) {
-                return (w, s);
-            }
-            let s = sweep(w, n, merge, limit, checkpoint, |_, _, _| {});
-            if let Some(ck) = checkpoint {
-                ck.write_strip(w, n, merge, &s);
-            }
-            done(w, &s);
-            (w, s)
-        })
+    let strips: Vec<Strip<R>> = (1..=hmax)
+        .map(|w| saved_strip(w, n, merge, limit, checkpoint, &done))
         .collect();
+    combine_strips(n, &strips)
+}
+
+/// Strip w, read from `checkpoint` if it holds it, else run, saved there and passed to
+/// `done(w, strip)`.
+pub fn saved_strip<R: Ring>(
+    w: usize,
+    n: usize,
+    merge: bool,
+    limit: Option<&Limit>,
+    checkpoint: Option<&Checkpoint>,
+    done: impl Fn(usize, &Strip<R>),
+) -> Strip<R> {
+    if let Some(s) = checkpoint.and_then(|ck| ck.read_strip(w, n, merge)) {
+        return s;
+    }
+    let s = sweep(w, n, merge, limit, checkpoint, |_, _, _| {});
+    if let Some(ck) = checkpoint {
+        ck.write_strip(w, n, merge, &s);
+    }
+    done(w, &s);
+    s
+}
+
+/// F and R2 for a sweep to n from its strips 1 to ceil(n/2), in order.
+#[allow(clippy::needless_range_loop)] // one index into several tables
+pub fn combine_strips<R: Ring>(n: usize, strips: &[Strip<R>]) -> Fixed<R> {
+    let hmax = n.div_ceil(2);
+    assert_eq!(strips.len(), hmax, "a sweep to {n} has {hmax} strips");
     let zero = vec![vec![R::ZERO; n + 2]; n + 1];
     let closures: Vec<&Vec<Vec<R>>> = std::iter::once(&zero)
-        .chain(strips.iter().map(|(_, s)| &s.closures))
+        .chain(strips.iter().map(|s| &s.closures))
         .collect();
     let r2_tab = |h: usize, kind: usize| {
         if h == 0 {
             &zero
         } else {
-            &strips[h - 1].1.r2[kind]
+            &strips[h - 1].r2[kind]
         }
     };
 
@@ -1688,8 +1706,8 @@ pub fn fixed_with<R: Ring>(
             }
         }
     }
-    let steps = strips.iter().map(|(_, s)| s.steps).sum();
-    let peak = strips.iter().map(|(_, s)| s.peak).max().unwrap_or(0);
+    let steps = strips.iter().map(|s| s.steps).sum();
+    let peak = strips.iter().map(|s| s.peak).max().unwrap_or(0);
     Fixed { f, r2, steps, peak }
 }
 

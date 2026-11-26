@@ -135,7 +135,7 @@ impl Checkpoint {
     }
 
     fn strip_path<R: Ring>(&self, w: usize) -> PathBuf {
-        self.dir.join(format!("strip-{w}.{}", modulus_name::<R>()))
+        self.dir.join(strip_name::<R>(w))
     }
 
     /// Strip w's tables mod R, if a sound strip file holds them. A damaged one is reported and
@@ -282,7 +282,7 @@ impl Checkpoint {
     }
 
     fn unit_path(&self, u: &Unit) -> PathBuf {
-        self.dir.join(format!("unit-{}-{}-{}", u.job, u.run, u.id))
+        self.dir.join(unit_name(u))
     }
 
     /// A finished search unit's counts by size, if a sound unit file holds them. A damaged one
@@ -345,6 +345,88 @@ impl Checkpoint {
         } else {
             format!("{label} {}", parts.join(", "))
         }
+    }
+}
+
+/// A strip file's name: `strip-<w>.<modulus>`.
+pub fn strip_name<R: Ring>(w: usize) -> String {
+    format!("strip-{w}.{}", modulus_name::<R>())
+}
+
+/// A unit file's name: `unit-<job>-<run>-<part>`.
+pub fn unit_name(u: &Unit) -> String {
+    format!("unit-{}-{}-{}", u.job, u.run, u.id)
+}
+
+/// A checkpoint directory opened to read its finished files, from any build: `combine` and
+/// `parts` read the directories of other runs. Opening it changes nothing in it.
+pub struct Saved {
+    pub dir: PathBuf,
+    pub command: String,
+    pub commit: String,
+}
+
+impl Saved {
+    /// Reads `dir`'s settings file. Refuses a directory without one, or of another file format.
+    pub fn open(dir: &Path) -> Result<Saved, String> {
+        let path = dir.join(SETTINGS);
+        let have =
+            fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+        let field = |k: &str| {
+            have.lines()
+                .find_map(|l| l.strip_prefix(k)?.strip_prefix(' '))
+                .map(str::to_string)
+                .ok_or(format!("{} has no {k} line", path.display()))
+        };
+        let format = field("format")?;
+        if format != FORMAT.to_string() {
+            return Err(format!(
+                "{} holds files in format {format}; this build reads format {FORMAT}",
+                dir.display()
+            ));
+        }
+        Ok(Saved {
+            dir: dir.to_path_buf(),
+            command: field("command")?,
+            commit: field("commit")?,
+        })
+    }
+
+    /// Strip w's tables mod R and the file's bytes, or None if there is no strip file. A
+    /// damaged or unreadable one is an error that names it.
+    pub fn strip<R: Ring>(
+        &self,
+        w: usize,
+        n: usize,
+        merge: bool,
+    ) -> Result<Option<(Strip<R>, Vec<u8>)>, String> {
+        let path = self.dir.join(strip_name::<R>(w));
+        let Some(file) = read_if_there(&path)? else {
+            return Ok(None);
+        };
+        let strip = decode_strip(&file, w, n, merge)
+            .ok_or(format!("{} is damaged, or not of a sweep to {n}", path.display()))?;
+        Ok(Some((strip, file)))
+    }
+
+    /// A unit's counts by size and the file's bytes, or None if there is no unit file. A
+    /// damaged or unreadable one is an error that names it.
+    pub fn unit(&self, n: usize, u: &Unit) -> Result<Option<(Vec<u64>, Vec<u8>)>, String> {
+        let path = self.dir.join(unit_name(u));
+        let Some(file) = read_if_there(&path)? else {
+            return Ok(None);
+        };
+        let counts = decode_unit(&file, n, u)
+            .ok_or(format!("{} is damaged, or not of a search to {n}", path.display()))?;
+        Ok(Some((counts, file)))
+    }
+}
+
+fn read_if_there(path: &Path) -> Result<Option<Vec<u8>>, String> {
+    match fs::read(path) {
+        Ok(file) => Ok(Some(file)),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(format!("{}: {e}", path.display())),
     }
 }
 

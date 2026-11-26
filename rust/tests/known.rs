@@ -100,3 +100,12 @@ fn counts_16_match_counts_64() {
         assert_eq!((a.steps, a.peak), (b.steps, b.peak), "work at n = {n}");
     }
 }
+
+#[test]
+fn group_searches_match_brute_force() {
+    let n = 12;
+    let g = search::groups(n);
+    for (w, r) in brute::brute(n).iter().enumerate().skip(1) {
+        assert_eq!((g.b_ax[w], g.b_dg[w], g.b_all[w]), (r.b_ax, r.b_dg, r.b_all), "n = {w}");
+    }
+}

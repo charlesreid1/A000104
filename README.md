@@ -6,6 +6,8 @@ Python program in `python/` directory
 
 Rust program in `rust/` directory
 
-Algorithm description and writeup in `tex/` directory
+Checks on the run outputs in `checks.py`
 
-Expanded b-files, Jensen's series, and the run outputs in the `data/` directory: `b000104.txt` and `b006724.txt` are this program's b-files to n = 46; `b*.original.txt` are the OEIS b-files, kept for the checks, and `b006724.original.ERROR.txt` is the OEIS A006724 b-file, whose F(42) is wrong
+Algorithm descriptions and writeups in `tex/` directory: `a000104.tex`, "New A000104 terms: algorithms and program" (terms to n = 46), and `a000104-v2.tex`, "New A000104 terms to n = 50: split runs and symmetry-group searches"
+
+Expanded b-files, Jensen's series, and the run outputs in the `data/` directory: `b000104.txt`, `b001419.txt`, `b006724.txt`, `b056879.txt` and `b056881.txt` to `b056884.txt` are this program's b-files to n = 50; `components-50.txt`, `groups-50.txt` and `terms-50.txt` are the counts and terms to n = 50; `b*.original.txt` are the OEIS b-files, kept for the checks, and `b006724.original.ERROR.txt` is the OEIS A006724 b-file, whose F(42) is wrong

@@ -6,7 +6,8 @@ use std::collections::{HashMap, HashSet};
 type Cell = (i32, i32);
 
 /// Counts for one size: fixed hole-free, free hole-free, and the fixed hole-free ones with
-/// 180-degree, 90-degree, vertical-mirror and diagonal-mirror symmetry.
+/// 180-degree, 90-degree, vertical-mirror and diagonal-mirror symmetry, and with both axis
+/// mirrors, both diagonal mirrors and all eight symmetries.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Row {
     pub fixed: u64,
@@ -15,6 +16,9 @@ pub struct Row {
     pub r4: u64,
     pub m: u64,
     pub d: u64,
+    pub b_ax: u64,
+    pub b_dg: u64,
+    pub b_all: u64,
 }
 
 const MAPS: [fn(Cell) -> Cell; 8] = [
@@ -120,6 +124,10 @@ fn visit(poly: &HashSet<Cell>, rows: &mut [Row], canon: &mut HashMap<usize, Hash
     row.r4 += (images[1] == images[0]) as u64;
     row.m += (images[4] == images[0]) as u64;
     row.d += (images[6] == images[0]) as u64;
+    let fixed_by = |gs: &[usize]| gs.iter().all(|&g| images[g] == images[0]) as u64;
+    row.b_ax += fixed_by(&[4, 5]);
+    row.b_dg += fixed_by(&[6, 7]);
+    row.b_all += fixed_by(&[1, 2, 3, 4, 5, 6, 7]);
     canon
         .entry(n)
         .or_default()

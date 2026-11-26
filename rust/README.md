@@ -31,6 +31,41 @@ $B terms 24 --r2 both                              # R2 from the sweep and from 
 $B brute 10                                        # brute-force counts for small n
 ```
 
+## A run in jobs
+
+`strips`, `search` and `combine` split `components n --r2 both` into pieces that run apart, on
+one machine or several, and assemble them on the laptop. `parts` reads a search's counts by job.
+
+```sh
+$B strips 46 --checkpoint-dir S                                 # every strip of both moduli; prints n, F, R2
+$B strips 46 --modulus 2^61-1 --strips 23 --checkpoint-dir T    # one modulus, the widest strip
+$B search 46 --checkpoint-dir U                                 # every unit; prints n, R2, R4, M, D
+$B search 46 --units 0/3 --checkpoint-dir V                     # every third unit, from the first
+$B combine 46 S U                                               # what components 46 --r2 both prints
+$B parts U                                                      # R2, R4, M by center or axis; M, D by spine
+```
+
+- **`strips`** writes strip files, as a sweep with `--checkpoint-dir` does, for every strip of
+  every modulus its counts need, or for `--modulus` (2^64, 2^61-1, or with `--counts 16` one of
+  the 16-bit moduli) and `--strips` (a strip such as 25, or a range such as 1-24). It takes
+  `--counts`, `--no-merge`, `--mem-limit`, `--spill-dir` and `--checkpoint-every`, and prints n,
+  F and R2 only when it ran every strip of every modulus.
+- **`search`** writes the search's unit files, all of them or every K-th from the I-th with
+  `--units I/K`, and prints n, R2, R4, M and D when it ran them all.
+- **`combine n DIRS`** reads the directories of `strips`, `search`, `components`, `terms`,
+  `fixed` and `residues`, from any build of the same file format. It refuses directories of
+  another n or commit, sweeps with other flags, and a strip or unit file that is missing,
+  damaged, or different in two directories, naming the file. It then checks R2 by center: the
+  sweep's cell-center and vertex counts each equal the search's, and its two edge kinds together
+  equal both orientations of the search's edge midpoints, at every n. It checks that the
+  Burnside sum over every subgroup of the square's symmetries is whole, as `checks.py subgroups`
+  does, and prints what `components n --r2 both` prints. On the a(45) and a(46) runs' checkpoint
+  copies it prints their `components` files byte for byte.
+- **`parts DIRS`** sums the unit files in DIRS by job and run: a line per n with R2 about a cell
+  center, an edge midpoint (one orientation) and a vertex, R4 about a cell center and a vertex,
+  M through cells and between cells, and D; then M and D by spine length k, the nonzero counts
+  only.
+
 Timings and work counts go to stderr. `--no-merge` turns off the mirror merge; the
 transfer-matrix state-steps and peak states then equal the Python program's exactly.
 
@@ -127,6 +162,7 @@ $B components 46 --r2 both --checkpoint-dir /var/a000104-checkpoint --checkpoint
 - `build.rs`: the commit a checkpoint is tied to.
 - `src/search.rs`: the orbit search (R2, R4, M, D), split by branch into units that the threads
   share.
+- `src/combine.rs`: `combine` and `parts`, over finished checkpoint directories.
 - `src/brute.rs`: brute force over all fixed polyominoes, for the tests.
 - `src/bfile.rs`, `src/lib.rs`, `src/main.rs`: b-files, the Burnside assembly, the CLI.
 - `tests/known.rs`: checks against the OEIS data sections, the Python step counts and the
@@ -138,6 +174,8 @@ $B components 46 --r2 both --checkpoint-dir /var/a000104-checkpoint --checkpoint
   unit files of 2 and 14 threads, which must be the same. Ignored, as they take minutes: kills at random
   times at n = 30 to 34, in RAM, on disk, and with the spill on another volume (a directory
   there in `A000104_OTHER_VOLUME`).
+- `tests/combine.rs`: `strips`, `search` and `combine` in two jobs and in seven, `search
+  --units` against the whole search, and `combine`'s refusals.
 - `tests/spill.rs`: the bucket files, and sweeps on disk against the sweep in RAM, with a
   counting allocator for the heap limit.
 

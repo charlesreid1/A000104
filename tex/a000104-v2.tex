@@ -1,0 +1,768 @@
+\documentclass[11pt]{a000104}
+
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{csquotes}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[backend=biber,style=authoryear,safeinputenc]{biblatex}
+\addbibresource{a000104.bib}
+\setcounter{biburlnumpenalty}{9000}
+\setcounter{biburllcpenalty}{7000}
+\setcounter{biburlucpenalty}{8000}
+\Urlmuskip=0mu plus 1mu
+\appto{\bibsetup}{\emergencystretch=1em}
+
+\title{New A000104 terms to $n = 50$: split runs and symmetry-group searches}
+\author{Charles (Chaz) Reid}
+\date{November 20, 2026}
+
+\numberwithin{equation}{section}
+\emergencystretch=2em
+
+% Let floats share pages with text instead of collecting on pages of their own
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+
+\tikzset{
+  cell/.style={draw=inkblue, fill=inkwall, line width=0.5pt},
+  gridline/.style={draw=black!15, line width=0.3pt},
+  arc/.style={draw=inkblue, line width=1.6pt, line cap=round, line join=round},
+  cut/.style={draw=black!70, line width=0.7pt, dash pattern=on 3pt off 2pt},
+  label/.style={font=\scriptsize, fill=white, inner sep=1pt},
+}
+\usetikzlibrary{calc}
+\definecolor{seriesmem}{HTML}{2A78D6}
+\definecolor{seriesdisk}{HTML}{EB6834}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\oeis{A000104} counts the free polyominoes of $n$ cells without holes.
+We extend its b-file from $n = 40$ to $n = 50$, with \oeis{A001419} and \oeis{A006724} at the same $n$, and show that the value of A006724 at $n = 42$ in Jensen's series is 54{,}214 too small.
+Burnside's lemma reduces each term to five counts.
+A transfer matrix gives the polygons by area, a test at each polygon's center gives the half-turn count from the same sweep, and a search over symmetry orbits gives the rest.
+The computation splits into pieces that run independently and recombine under finer checks than a single run allows.
+The same counts, with three more from a search over symmetry groups, extend \oeis{A056879} and \oeis{A056881} to \oeis{A056884} to $n = 50$.
+The sweep's work grows by a factor of about $1.66$ per term, and further terms depend on lowering that rate.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+A polyomino is a finite set of cells of the square grid connected through shared edges.
+\oeis{A000104} counts those of $n$ cells without holes, up to translation, rotation and reflection; the OEIS marks it \emph{hard}, and John Mason's b-file ends at $n = 40$.
+We extend it to $n = 50$.
+
+Burnside's lemma reduces $a(n)$ to five counts of fixed polyominoes (Section~\ref{sec:symmetry}).
+The largest, $F(n)$, counts the hole-free polyominoes up to translation alone: it is \oeis{A006724}, the self-avoiding polygons of area $n$ on the square lattice.
+We compute it with a transfer matrix, and the four symmetric counts, which are far smaller, with Redelmeier's search over symmetry orbits \parencite{Redelmeier:1981}.
+The half-turn count also comes from the transfer matrix, by a test at each polygon's center, and checks the search.
+
+The new terms also give \oeis{A001419}, the polyominoes with holes, as $\text{\oeis{A000105}} - \text{A000104}$, with A000105 known to $n = 59$ \parencite{Shirakawa:2025}; from $n = 41$ these outnumber the hole-free ones.
+The sweep also shows that $F(42)$ in Jensen's series, from which the first A006724 b-file was copied, is 54{,}214 too small (Section~\ref{sec:error}).
+With three more counts from a search over symmetry groups, the symmetric counts give the seven OEIS sequences that sort hole-free polyominoes by their full symmetry group; we extend four of them and the asymmetric count \oeis{A056884} to $n = 50$ (Section~\ref{sec:exactseq}).
+
+Each term needs a new $F(n)$, and a run to $N$ gives every term up to $N$ but cannot be extended, so the cost that matters is that of a run.
+The transfer matrix's work grows by about $1.66$ a term and its memory by $1.58$, and since each odd $n$ adds a new widest strip that the next even $n$ reuses, runs worth making stop at an even $n$ (Section~\ref{sec:growth}).
+
+Transfer matrices for self-avoiding polygons go back to \textcite{Enting:1980}; \textcite{JensenGuttmann:2000} enumerated polygons by area with the finite-lattice method of \textcite{Conway:1995}.
+\textcite{BarequetBenShachar:2026} extended the fixed polyominoes, \oeis{A001168}, to $n = 70$ with a transfer matrix on a lattice rotated by 45 degrees.
+For free polyominoes, \textcite{Shirakawa:2025} reached $n = 59$ with the same Burnside reduction, counting mirror-symmetric classes by transfer matrix and rotationally symmetric ones by search.
+The search's forced cores follow Mason's counters for this sequence \parencite{Mason:2022}.
+
+Sections~\ref{sec:symmetry} to~\ref{sec:program} give the reduction, the algorithms and the program, Section~\ref{sec:results} the results, and Sections~\ref{sec:growth} to~\ref{sec:further} the growth of the work and what would lower it.
+
+\section{Counting by symmetry}\label{sec:symmetry}
+
+\subsection{Definitions}
+
+Cells are the unit squares of the grid, and two cells are \emph{adjacent} if they share an edge.
+A \emph{fixed} $n$-omino is a set of $n$ cells, connected under adjacency, counted up to translation.
+A \emph{free} $n$-omino is counted up to the eight symmetries of the square: the rotations by $0$, $90$, $180$ and $270$ degrees, and the reflections in two axis-parallel lines and two diagonal lines.
+A \emph{hole} of a polyomino is a finite set of empty cells that is connected under adjacency and is maximal with that property.
+Two empty cells that touch only at a corner are not adjacent, so they can lie in different holes, or one in a hole and one outside; the smallest polyomino with a hole has seven cells (Figure~\ref{fig:heptominoes}).
+A \emph{self-avoiding polygon} is a closed path along grid edges that visits no vertex twice, and its \emph{area} is the number of cells it encloses.
+Where convenient we identify a polyomino with the union of its closed cells, a subset of the plane.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{tikzpicture}[x=0.7cm, y=0.7cm]
+    \foreach \x/\y in {0/0, 1/0, 2/0, 0/1, 0/2, 1/2, 2/2} { \draw[cell] (\x,\y) rectangle ++(1,1); }
+    \foreach \x/\y in {0/0, 1/0, 2/0, 0/1, 2/1, 0/2, 1/2} { \draw[cell] (\x+5,\y) rectangle ++(1,1); }
+    \draw[gridline, dashed] (1,1) rectangle ++(1,1);
+    \draw[gridline, dashed] (2,1) rectangle ++(1,1);
+    \draw[gridline, dashed] (6,1) rectangle ++(1,1);
+    \draw[gridline, dashed] (7,2) rectangle ++(1,1);
+    \fill[inkblue] (7,2) circle (1.8pt);
+  \end{tikzpicture}
+  \caption{Two polyominoes of seven cells. Left: the empty middle cell is adjacent to an empty cell outside, so there is no hole. Right: the empty middle cell touches the outside only at a corner (marked), so it is a hole. This is the smallest polyomino with a hole, and $\text{A001419}(7) = 1$.}
+  \label{fig:heptominoes}
+\end{figure}
+
+\subsection{The Burnside formula}
+
+Burnside's lemma says that when a finite group acts on a finite set, the number of orbits is the average, over the group, of the number of elements each group element fixes.
+The eight symmetries of the square act on the fixed hole-free $n$-ominoes, and the orbits are the free ones.
+A symmetry $g$ fixes a fixed polyomino $P$ when $g(P)$ is a translate of $P$, that is, when $P$ is symmetric under a symmetry of the same kind as $g$ about some point or line.
+If $g(P) = P + t$, the isometry $x \mapsto g(x) - t$ maps the finite set $P$ onto itself and so fixes its centroid, and an isometry with a fixed point and the same linear part as $g$ is a rotation about that point or a reflection in a line through it, since glide reflections and translations fix no point.
+Hence
+\begin{equation}\label{eq:burnside}
+  8\,a(n) = F(n) + R_2(n) + 2R_4(n) + 2M(n) + 2D(n),
+\end{equation}
+where the five counts are of fixed hole-free $n$-ominoes:
+\begin{itemize}
+  \item $F(n)$ counts all of them;
+  \item $R_2(n)$ counts those with 180-degree rotational symmetry about some point;
+  \item $R_4(n)$ counts those with 90-degree rotational symmetry about some point, and the 270-degree rotation fixes the same ones;
+  \item $M(n)$ counts those symmetric about some vertical line, and the horizontal reflection fixes as many;
+  \item $D(n)$ counts those symmetric about some line $y = x + c$, and the other diagonal reflection fixes as many.
+\end{itemize}
+Each of the five is a single enumeration.
+
+The entry's formula, by Mason, sorts the free polyominoes by their full symmetry group instead.
+A free polyomino whose symmetry group has order $s$ has $8/s$ fixed copies, and counting the copies that have each symmetry links the two forms:
+\begin{equation}\label{eq:exact}
+\begin{aligned}
+  M &= 2\,\text{\oeis{A056879}} + 2\,\text{\oeis{A056880}} + \text{\oeis{A357648}}, \\
+  D &= 2\,\text{\oeis{A056881}} + 2\,\text{\oeis{A056882}} + \text{A357648}, \\
+  R_2 &= 4\,\text{\oeis{A056883}} + 2\,\text{A056880} + 2\,\text{A056882} + 2\,\text{\oeis{A357647}} + \text{A357648}, \\
+  R_4 &= 2\,\text{A357647} + \text{A357648}.
+\end{aligned}
+\end{equation}
+Section~\ref{sec:exactseq} solves them for the seven sequences.
+
+\subsection{Hole-free polyominoes are polygons}
+
+\begin{lemma}\label{lem:polygon}
+A polyomino has no holes if and only if its boundary is a single self-avoiding polygon, and it is then the set of cells that polygon encloses.
+Hence $F(n) = \text{A006724}(n)$.
+\end{lemma}
+
+\begin{proof}
+Call a vertex a \emph{pinch} of $P$ if exactly two of its four cells lie in $P$ and they are diagonally opposite.
+Suppose $P$ has a pinch $v$, with cells $c, c' \in P$ at $v$.
+A path of adjacent cells of $P$ from $c$ to $c'$, closed up through $v$, is a closed curve that encloses one of the two empty cells at $v$.
+Empty cells adjacent to each other cannot be separated by that curve, so that cell's set of connected empty cells is finite, and $P$ has a hole.
+So a hole-free polyomino has no pinch, every vertex of its boundary lies on exactly two boundary edges, and the boundary is a disjoint union of self-avoiding polygons.
+Each of these polygons has the complement of $P$ on one side, all in one component of the complement, and since $P$ is connected, the boundary of each component of its complement is connected, hence a single one of these polygons.
+So there is one polygon for each component of the complement, the outside and each hole, and a hole-free polyomino has exactly one; it is the set of cells inside that polygon.
+Conversely, the cells inside a self-avoiding polygon are connected under adjacency, and the cells outside it form a single infinite connected set, since the inside and outside of a polygon are connected open sets and a path in either can be moved off the vertices.
+\end{proof}
+
+\textcite[1]{JensenGuttmann:2000} make the same identification: polygons enumerated by area are the hole-free polyominoes.
+
+\subsection{Forced cores}
+
+A symmetric hole-free polyomino must contain certain cells, which the search of Section~\ref{sec:search} starts from.
+In both lemmas below, $P$ is a hole-free polyomino, viewed as a closed disk whose boundary $C$ is a simple closed curve (Lemma~\ref{lem:polygon}).
+
+\begin{lemma}\label{lem:rotation}
+If a rotation $\rho$ by 90, 180 or 270 degrees maps $P$ onto itself, its center lies in the interior of $P$.
+\end{lemma}
+
+\begin{proof}
+By Brouwer's fixed-point theorem, $\rho$ has a fixed point in the disk $P$, and its only fixed point is its center $z$, so $z \in P$.
+Suppose $z \in C$.
+The rotation maps $C$ onto itself and keeps its direction of travel, since it preserves the orientation of the plane and maps the inside of $P$ onto itself.
+A homeomorphism of a circle that keeps the direction, has finite order and fixes a point fixes every point, so $\rho$ would fix all of $C$, which it does not.
+So $z$ lies in the interior of $P$.
+\end{proof}
+
+So the cells around the center belong to $P$: one cell, two cells or four cells, for a center at a cell center, an edge midpoint or a vertex.
+
+\begin{lemma}\label{lem:mirror}
+If a reflection $\sigma$ in a line $\ell$ maps $P$ onto itself, then $\ell \cap P$ is a single segment.
+\end{lemma}
+
+\begin{proof}
+The reflection maps $C$ onto itself.
+It reverses the orientation of the plane and maps the inside of $P$ onto itself, so it reverses the direction of $C$.
+A homeomorphism of a circle that reverses the direction has exactly two fixed points, so $C$ meets $\ell$ in exactly two points.
+The interior of $P$ is connected and symmetric about $\ell$, so it meets $\ell$, and $\ell \cap P$ contains a segment of positive length.
+Each component of $\ell \cap P$ has its endpoints on $C$, so this segment's two endpoints are the two points of $C \cap \ell$, and it is all of $\ell \cap P$.
+\end{proof}
+
+For the three kinds of axis, Lemma~\ref{lem:mirror} says:
+\begin{itemize}
+  \item on a vertical axis through cell centers, the cells of $P$ on the axis form one unbroken column;
+  \item on a vertical axis between cells, the pairs of cells of $P$ that straddle the axis form one unbroken run;
+  \item on a diagonal axis, the cells of $P$ on the diagonal form one unbroken run, and the corner shared by two consecutive diagonal cells lies inside the segment, hence in the interior of $P$, so the other two cells at that corner are in $P$ too.
+\end{itemize}
+
+Table~\ref{tab:cores} lists the resulting cores.
+For a mirror, the search fixes a spine of $k$ cells on the axis, excludes the other cells on the axis, and grows from the spine, for $k = 1, 2, \ldots$.
+Placed with its center at the origin, or with its spine starting at height $0$, each symmetric hole-free polyomino is then found exactly once.
+
+\begin{table}[!htbp]
+  \centering
+  \begin{tabularx}{\textwidth}{llX}
+    \toprule
+    Count & Center or axis & Core \\
+    \midrule
+    $R_2$ & cell center & 1 cell \\
+    $R_2$ & edge midpoint & 2 cells, counted for one orientation and doubled \\
+    $R_2$ & vertex & 4 cells \\
+    $R_4$ & cell center & 1 cell \\
+    $R_4$ & vertex & 4 cells \\
+    $M$ & through cell centers & $k$ cells in one column \\
+    $M$ & between cells & $k$ straddling pairs in one column \\
+    $D$ & the line $y = x$ & $k$ diagonal cells and the $2(k-1)$ cells at their shared corners \\
+    \bottomrule
+  \end{tabularx}
+  \caption{The cores from which the search grows each symmetric count.}
+  \label{tab:cores}
+\end{table}
+
+\subsection{\texorpdfstring{$M$ and $D$}{M and D} as half-size problems}\label{sec:halfsize}
+
+A polyomino symmetric about a vertical axis is determined by the half on one side, and Lemma~\ref{lem:mirror} says which halves occur.
+
+\begin{proposition}\label{prop:mirror}
+Let $M_{\mathrm{b}}(n)$ and $M_{\mathrm{c}}(n)$ count the fixed hole-free $n$-ominoes symmetric about a vertical axis between cells and through cell centers, so that $M = M_{\mathrm{b}} + M_{\mathrm{c}}$.
+\begin{enumerate}
+  \item[(a)] $M_{\mathrm{b}}(n)$ is $0$ for odd $n$, and for even $n$ it is the number of fixed hole-free polyominoes of $n/2$ cells whose leftmost column is one unbroken run.
+  \item[(b)] $M_{\mathrm{c}}(n)$ is the number of fixed hole-free polyominoes whose leftmost column is one unbroken run of $k$ cells and which have $m$ cells in all, summed over every $k \ge 1$ and $m \ge k$ with $k + 2(m - k) = n$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:mirror} the axis cuts the disk $P$ along one segment into two disks, so the half on the right of the axis, with the axis cells in case (b), is a hole-free polyomino whose leftmost column is one unbroken run.
+Conversely, two disks glued along one segment form a disk, so gluing such a half to its mirror image along its leftmost column gives a symmetric hole-free polyomino.
+\end{proof}
+
+Both identities agree with the search for $n \le 22$ and $n \le 11$ respectively.
+$D$ has a similar form: it counts the hole-free polyominoes $H$ on or below a diagonal whose cells on the diagonal form one run and whose cells one step below the diagonal each share an edge with that run, with each diagonal cell weighing $1$ and every other cell $2$.
+The second condition is needed because a cell one step below the diagonal touches its mirror image at a corner on the diagonal; away from the run, that corner is a pinch, and the pinch encloses a hole.
+This identity agrees with the search for $n \le 11$.
+The results take $M$ and $D$ from the search; Section~\ref{sec:further} returns to these identities.
+
+\section{Algorithms}\label{sec:algorithms}
+
+\subsection{The transfer matrix for \texorpdfstring{$F$}{F}}\label{sec:tm}
+
+A transfer matrix counts polygons without listing them, as in \textcite{Enting:1980} and \textcite{JensenGuttmann:2000}.
+It builds them one vertex at a time and keeps, for each possible \emph{state} of the boundary between the built and the unbuilt part, the number of partial polygons that have it.
+
+Place the polygon in a strip of $W$ cell rows, with vertices $(x, y)$ for $0 \le y \le W$.
+The sweep visits the vertices of each column from bottom to top, and the columns from left to right.
+After each vertex, the cut between the visited and the unvisited vertices crosses $W + 2$ edges (Figure~\ref{fig:cut}).
+The state records, for each crossed edge, $0$ if the polygon does not use it, and $1$ or $2$ if the edge carries the lower or the upper end of an arc of the polygon drawn so far.
+Arcs do not cross, so the 1s and 2s nest like parentheses.
+These labels and the cut that advances one vertex at a time follow \textcite[Sects.~4--5]{Enting:1980}, as does the relabeling when two ends join, below.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{tikzpicture}[x=0.95cm, y=0.95cm]
+    \foreach \x/\y in {0/0, 0/1, 0/2, 0/3, 1/0, 1/2, 1/3} { \fill[inkwall] (\x,\y) rectangle ++(1,1); }
+    \foreach \x in {0,...,5} { \draw[gridline] (\x,0) -- (\x,4); }
+    \foreach \y in {0,...,4} { \draw[gridline] (0,\y) -- (5,\y); }
+    \draw[arc] (2,0) -- (0,0) -- (0,4) -- (2,4);
+    \draw[arc] (2,1) -- (1,1) -- (1,2) -- (2,2);
+    \foreach \x in {0,1} { \foreach \y in {0,...,4} { \fill[black] (\x,\y) circle (1.5pt); } }
+    \foreach \y in {0,1} { \fill[black] (2,\y) circle (1.5pt); }
+    \foreach \y in {2,3,4} { \draw[black, fill=white] (2,\y) circle (1.5pt); }
+    \foreach \x in {3,4,5} { \foreach \y in {0,...,4} { \draw[black, fill=white] (\x,\y) circle (1.5pt); } }
+    \draw[cut] (2.5,-0.45) -- (2.5,1.5) -- (1.5,1.5) -- (1.5,4.45);
+    \node[label] at (2.78,0.22) {1};
+    \node[label] at (2.78,1.22) {1};
+    \node[label] at (2.22,1.72) {0};
+    \node[label] at (1.78,2.22) {2};
+    \node[label] at (1.78,3.22) {0};
+    \node[label] at (1.78,4.22) {2};
+  \end{tikzpicture}
+  \caption{The cut in a strip of $W = 4$ rows, after the sweep has visited vertex $(2, 1)$. Filled dots are visited vertices and open dots unvisited ones. The cut crosses $W + 2 = 6$ edges, labeled $1, 1, 0, 2, 0, 2$ from bottom to top: the outer arc's ends are the first $1$ and the last $2$, and the inner arc's ends the second $1$ and the first $2$. The shaded cells are inside the polygon.}
+  \label{fig:cut}
+\end{figure}
+
+\begin{itemize}
+  \item \emph{The step at a vertex.} Of the four edges at a vertex, the polygon uses $0$ or $2$. Two of them are crossed before the vertex is visited and two after, so the step starts a new arc, extends one, or joins two ends. Joining two lower ends turns the partner of the upper one into a lower end, and joining two upper ends turns the partner of the lower one into an upper end. Joining the two ends of one arc closes the polygon, which is allowed only when no other arc is open.
+  \item \emph{Area.} A cell is inside the polygon when an odd number of used edges lies below it in its column, and the state gives that parity as the sweep passes the cell. Each state carries the number of its partial polygons for each area, up to the target $N$; only the window of areas the state can still complete within $N$ is stored.
+  \item \emph{Each polygon once.} The empty state is dropped after the first column, so every polygon starts in the first column. A run in a strip of $W$ rows counts a polygon of height $h \le W$ once for each of its $W - h + 1$ vertical placements. If $T_W$ is that run's count, the polygons of height exactly $h$ number $T_h - 2T_{h-1} + T_{h-2}$. A 90-degree rotation swaps height and length $L$, so only polygons with $h \le L$ are needed, counted twice when $h < L$. Since $h + L - 1 \le N$, this gives $h \le \lceil N/2 \rceil$. The runs record each polygon's length, so this selection is made after the second difference.
+  \item \emph{Pruning.} Every column of a polygon contains a cell, and the run in a strip of $W$ rows needs only polygons with $L \ge W$. So a state after column $c$ is dropped once its least area exceeds $N - (W - 1 - c)$. The second difference above stays exact because it is taken at each length $L$ separately: for $h \le L$ it needs strips $h$, $h - 1$ and $h - 2$ only at lengths $L \ge h$, and the strip of $W$ rows keeps every polygon of length at least $W$.
+  \item \emph{The mirror merge.} The strip is symmetric from top to bottom, so at a column boundary a state and its mirror image, with the positions reversed and the labels $1$ and $2$ swapped, have the same completions. The two are merged into one. \textcite[Sect.~4.3]{BarequetBenShachar:2026} merge mirror-image states in odd-height boxes on the rotated lattice and note that the merge applies to the unrotated algorithm too. Here it runs on the unrotated strip for every $W$, and the test for $R_2$ of Section~\ref{sec:r2} stays exact on the merged states. At $N = 24$ it removes 44\% of the states at column boundaries.
+\end{itemize}
+
+One run to $N$ gives $F(1), \ldots, F(N)$.
+It truncates every count at area $N$, so it cannot later be extended to $N + 1$: each $N$ chosen costs a full run.
+A state fits in a 64-bit word at 2 bits per crossed edge when $W + 2 \le 32$, that is, for $N \le 60$.
+The unit of work is the \emph{state-step}, one state processed at one vertex.
+State-steps are exact and the same on every machine, and Section~\ref{sec:growth} measures the work in them.
+
+\subsection{\texorpdfstring{$R_2$}{R2} from the same transfer matrix}\label{sec:r2}
+
+\textcite[Sect.~6.1]{Shirakawa:2025} suggests, as future work, a transfer matrix for the point-symmetric polyominoes with a central core, which take most of the time of that enumeration.
+For hole-free polyominoes, this section computes $R_2$ inside the transfer matrix for $F$, with no sweep of its own.
+
+A polygon with 180-degree rotational symmetry is its left half together with the half-turned copy of that half.
+The transfer matrix for $F$ already carries every left half that $R_2$ needs, and any valid pruning bound keeps them, since the half-turned copy is one possible completion.
+So $R_2$ needs only a test on the states that $F$ already has, made where the sweep reaches the polygon's center.
+The center is placed on the middle line of the strip, at height $W/2$, so the polygon's height $h$ has the parity of $W$.
+The sweep counts only polygons with $h \le L$, which already uses the 90-degree rotation, so all four kinds of center are tested directly; neither kind of edge midpoint can stand in for the other.
+
+A state passes the test if its occupancy pattern, which edges are used, is symmetric under the half-turn $\rho$, no used edge touches the center, and its arcs together with their half-turned copies form a single loop.
+The occupancy test is a bit reversal of the state word, and only the few states that pass it reach the loop test.
+Column $c$ of cells lies between vertex columns $c$ and $c + 1$, and a partial polygon's area $a$ counts its inside cells whose lower left corner the sweep has visited.
+The swept cells and their images under $\rho$ cover the polygon's columns and overlap in the cells named below, so the polygon's area is $2a$ less the inside cells among them:
+\begin{itemize}
+  \item \emph{Odd $L = 2c + 1$.} The center lies in column $c$ of cells, and the test runs after the last vertex of vertex column $c$, where the cut crosses the $W + 1$ horizontal edges of that column. The swept cells are columns $0$ to $c$, and $\rho$ maps column $c$ onto itself, so the area is $2a - i$, where $i$ counts the inside cells of column $c$.
+  \begin{itemize}
+    \item \emph{Cell center} (odd $h$): the center of the cell in row $(W - 1)/2$ of column $c$, which no edge of the cut passes through.
+    \item \emph{Midpoint of a horizontal edge} (even $h$): the midpoint of the edge of column $c$ at height $W/2$, which must be unused.
+  \end{itemize}
+  \item \emph{Even $L = 2c$.} The center lies on vertex column $c$, and the test runs after the vertex in row $\lceil W/2 \rceil - 1$ of that column. The swept cells are columns $0$ to $c - 1$ and the cells of column $c$ below row $\lceil W/2 \rceil$, and $\rho$ maps the latter onto cells of column $c - 1$, so the area is $2a - 2i$, where $i$ counts the inside cells of column $c$ below row $\lceil W/2 \rceil$.
+  \begin{itemize}
+    \item \emph{Vertex} (even $h$): the vertex $(c, W/2)$. The cut crosses two of its edges, the vertical edge below it and the horizontal edge to its left, and both must be unused; a symmetric polygon through the center would use one of them.
+    \item \emph{Midpoint of a vertical edge} (odd $h$): the midpoint of the edge from $(c, (W - 1)/2)$ to $(c, (W + 1)/2)$, which the cut crosses and which must be unused.
+  \end{itemize}
+\end{itemize}
+
+Each polygon with 180-degree symmetry, height $h$ and length $L \ge h$ is counted once, at its center, in each strip of $W$ rows with $h \le W \le L$ and $W \equiv h \pmod 2$.
+Its first column is column $0$ and its center is at height $W/2$, so its placement in that strip is unique, and a polygon has one center of symmetry, the center of its bounding box, so only the test at that center can count it.
+There the sweep carries its swept part once, as one partial polygon of one state, since the pruning keeps every polygon of length at least $W$.
+The state passes the test: its occupancy is symmetric because the polygon is, no used edge touches the center because Lemma~\ref{lem:rotation} puts the center in the interior, and the arcs and their copies form the polygon, a single loop.
+Conversely, if a state passes the test, the vertices the sweep has visited and their images under $\rho$ are disjoint, so every vertex of the partial polygon and its half-turned copy lies on two of their edges, and the loop test makes the union one closed curve: a self-avoiding polygon symmetric about the center, of length $L$ and of the area above.
+So at each length $L \ge W$, the strip of $W$ rows counts the polygons of heights $W, W - 2, \ldots$, each once, and $R_W - R_{W-2}$ at that length, where $R_W$ is that strip's count, gives those of height exactly $W$.
+As for $F$, a polygon with $h < L$ is counted twice, for its 90-degree rotation, which is also symmetric under the half-turn.
+
+The mirror merge of Section~\ref{sec:tm} keeps the test exact.
+The top-bottom mirror $\sigma$ of the strip commutes with the half-turn about any point of the middle line, so it maps the polygons symmetric about a center onto the polygons symmetric about the same center, with the same areas.
+The merge replaces some partial polygons at a column boundary by their mirror images, and $\sigma$ matches the symmetric completions of a partial polygon one to one with those of its mirror image, so the count that passes each later test is unchanged.
+The program's tests compare $R_2$ from the sweep with $R_2$ from the search at $N = 20$, with the merge and without it.
+
+\subsection{The search for the symmetric counts}\label{sec:search}
+
+Redelmeier's algorithm \parencite{Redelmeier:1981} lists every connected set of cells that contains a given start cell, each exactly once.
+Started from a connected set of cells in place of one cell, the same recursion lists every connected set that contains it.
+It keeps a list of untried neighbors of the current set; each untried cell is either added, and its new neighbors join the list, or excluded for the rest of that branch.
+Run on the orbits of a symmetry $g$ in place of single cells, starting from a core of Table~\ref{tab:cores}, it lists the polyominoes that contain the core and are symmetric under $g$.
+
+Holes are detected with the Euler characteristic $\chi = V - E + F$ of the union of the closed cells, where $V$, $E$ and $F$ count its distinct corners, edges and cells.
+For a connected polyomino, $\chi$ is $1$ minus the number of holes.
+Adding a cell changes $\chi$ by the number of its corners not yet present plus the number of its adjacent cells already present, minus $3$.
+The set grows from a connected core, so it stays connected, and it is counted when it reaches $n$ cells with $\chi = 1$.
+
+The search computes $R_2$ too, as a check on the transfer matrix.
+It runs as eight \emph{jobs}, one for each symmetry and kind of center or axis in Table~\ref{tab:cores}, with one run for each core; for $M$ and $D$ the runs go by \emph{spine length} $k$.
+A deep run splits into \emph{units}: at a fixed depth, unit $i$ of $p$ continues only every $p$-th branch, the split that \textcite[Sect.~2.4.2]{Shirakawa:2025} uses across threads.
+The units depend only on the search, and their counts add.
+
+\subsection{Searches over groups}\label{sec:groups}
+
+Three more counts close the system of Equation~\eqref{eq:exact}: $B_{\mathrm{ax}}$, $B_{\mathrm{dg}}$ and $B_{\mathrm{all}}$, the fixed hole-free polyominoes symmetric under both axis-parallel reflections, both diagonal reflections and all eight symmetries.
+The same search runs over the orbits of the group that two symmetries generate.
+Each group contains the half-turn, so its center is a cell center, an edge midpoint or a vertex, and the forced cores of $R_2$'s jobs serve: one cell, two cells, or the four cells around the vertex.
+\begin{itemize}
+  \item \emph{Both axis-parallel reflections} allow all three centers, with the edge midpoints counted in one orientation and doubled.
+  \item \emph{Both diagonal reflections} allow a cell center or a vertex: a diagonal through an edge midpoint maps cell centers off the lattice.
+  \item \emph{All eight symmetries} allow a cell center or a vertex, as the quarter-turns do.
+\end{itemize}
+Orbits off the axes have four cells, or eight for all eight symmetries, so these searches are shallow and fast.
+
+\subsection{Exact counts from residues}\label{sec:crt}
+
+The transfer matrix keeps its counts in 64-bit words and works modulo one number per run.
+Two runs, modulo $2^{64}$ and modulo the prime $2^{61} - 1$, give each count modulo their product by the Chinese remainder theorem.
+\textcite[3720]{Enting:1980} also counted modulo several primes and rebuilt the integers from the residues.
+The second difference subtracts, which modular arithmetic handles as it is.
+$F(n)$ and $R_2(n)$ are at most the number of fixed polyominoes, \oeis{A001168}$(n)$, which is below $2^{64}(2^{61} - 1)$ for every $n \le 65$, so the two runs give exact counts for every $n$ the 64-bit state allows.
+
+A sweep can also run with 16-bit counts, one run per 16-bit modulus, in about a third of the memory per state.
+Section~\ref{sec:error} uses the moduli $2^{16}$, $65521$, $65519$, $65497$ and $65479$, whose product, about $2^{80.0}$, exceeds $\text{A001168}(42) \approx 2^{77.9}$.
+
+\subsection{Independent pieces}\label{sec:pieces}
+
+The computation splits along several axes into pieces that never interact and add back up (Table~\ref{tab:pieces}).
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+    \toprule
+    Split & Pieces & Recombined by & Checked in each run & Checked in the tests \\
+    \midrule
+    symmetry & $F$, $R_2$, $R_4$, $M$, $D$ & Equation~\eqref{eq:burnside} & sum is a multiple of 8 & all five against a brute force at small $n$ \\
+    modulus & residues modulo each modulus & Chinese remainder theorem & none of its own & exact $F$ against A006724 to $n = 20$; 16-bit counts against 64-bit \\
+    strip height & strips $W = 1, \ldots, \lceil n/2 \rceil$ & second differences and sum & none of its own & $F$ against A006724 to $n = 25$ \\
+    occupancy & groups of states within a column & disjoint union & none of its own & same results in memory and on disk \\
+    time & the columns of a strip & resuming from a checkpoint & none of its own & same output after kills at random times \\
+    search branch & branches at a fixed depth & sum & $R_2$ by sweep equals $R_2$ by search & same unit files on 2 and 14 threads \\
+    \bottomrule
+  \end{tabularx}
+  \caption{The splits of the computation into independent pieces. A run checks only the sums of its own output; the program's test suite checks the splits at small $n$.}
+  \label{tab:pieces}
+\end{table}
+
+\begin{itemize}
+  \item \emph{Occupancy.} While the sweep processes one half of a column, states that differ in the occupancy of the other half never combine. This is Jensen's split for polygons \parencite[Sect.~2.2]{JensenPolygons:2003}, which \textcite[Sect.~4.4]{BarequetBenShachar:2026} describe for polyominoes, from \textcite{Jensen:2003}. The groups run on separate threads, and under a memory limit they let the sweep run out of core with the same results.
+  \item \emph{Strips and moduli.} Each strip, for each modulus, is a piece. Its tables hold the polygons of each area $a \le N$ by length, and the half-turn-symmetric ones by length and kind of center. Differences over $W$ turn them into $F(a)$ and $R_2(a)$ split four ways by the center of the half-turn: a cell center, a horizontal edge midpoint, a vertex, or a vertical edge midpoint. A strip's tables depend on $N$ only through the largest area they keep, so a run to $N$ holds every $n \le N$.
+  \item \emph{Search units.} Each unit is a piece, and its counts add to the others'.
+  \item \emph{The smallest piece.} A strip's columns run in order, so a strip cannot be split. The widest strip does about half the work (48.6\% at $n = 50$) and bounds how far splitting shortens a run.
+\end{itemize}
+
+Four of the splits have no check of their own in a run: a wrong residue, strip table, occupancy group or resume shows up only in the sum of Equation~\eqref{eq:burnside}.
+That sum misses an error $e$ in $F$ or $R_2$ when $8 \mid e$, and in $R_4$, $M$ or $D$ when $4 \mid e$, and does not say which count is wrong; the sums over subgroups narrow it down (Section~\ref{sec:error}).
+Running the pieces apart adds a finer check (Section~\ref{sec:combine}).
+
+\section{The program}\label{sec:program}
+
+The program is written in Rust and ported from a slower Python program, which its tests compare it with.
+Its command \texttt{components 50} runs the sweep and then the search on all threads and prints the five counts and $a(n)$ for every $n \le 50$.
+
+\subsection{The sweep}
+
+\begin{itemize}
+  \item \emph{Layers and shards.} The states at one point of the sweep form a \emph{layer}. A state is a 64-bit word, 2 bits per crossed edge, with its counts for a window of areas: in column $c$, its $i$-th count is its partial polygons of area $c + i$. A large layer is split into \emph{shards} by a hash of the state word, four per thread and at most 1{,}024.
+  \item \emph{The step.} A step at a vertex runs in two parallel passes: each shard maps its states to their successors, at most two each, and routes each to the shard of its new word; then each shard adds the counts of successors that share a word.
+  \item \emph{Counts.} The sweep only adds and subtracts counts, so each modulus needs wrapping arithmetic modulo $2^{64}$, or one comparison and correction modulo $2^{61} - 1$ and the 16-bit primes.
+  \item \emph{Memory and disk.} Under \texttt{--mem-limit} the program keeps its heap below the limit. A step that would pass it moves its column's states to disk in up to 4{,}096 bucket files, grouped by the occupancy split, and steps each bucket in memory.
+  \item \emph{Checkpoints.} With \texttt{--checkpoint-dir} the program saves each finished strip, the strip in progress at a column boundary, and each finished unit of the search. Each file is written whole, flushed and covered by a checksum, so a stopped run resumes from the last good files.
+\end{itemize}
+
+\subsection{Running in pieces}\label{sec:combine}
+
+The checkpoint files are the pieces of Section~\ref{sec:pieces}, named by what they hold: \texttt{strip-$W$.$m$} for strip $W$ modulo $m$, and \texttt{unit-$j$-$r$-$p$} for part $p$ of run $r$ of job $j$.
+The command \texttt{strips} runs any set of strips and moduli, \texttt{search} any share of the units, and \texttt{combine} assembles them:
+\begin{itemize}
+  \item \emph{Before the arithmetic,} every directory must be of the same $n$ and build, every piece must be present, and a piece in two directories must match byte for byte.
+  \item \emph{After the arithmetic,} the sweep's $R_2$ must equal the search's at each kind of center: cell centers, vertices, and the two kinds of edge midpoint against twice the search's one orientation. A run in one piece compares only the totals, where an error at one center can cancel another. Every subgroup sum of Section~\ref{sec:error} must also be whole.
+\end{itemize}
+The run to $n = 50$ was made in seven pieces: strip 25 and strips 1 to 24 for each modulus, about equal in work, and the search in thirds.
+\texttt{parts} sums a search's units by job and run, and \texttt{groups} runs the searches of Section~\ref{sec:groups}.
+
+\subsection{Tests}
+
+The tests compare the counts with the OEIS data sections and a brute force, and the state-steps with the Python program's.
+They stop and kill runs at every stage and resume them, damage files, and compare sweeps on disk with sweeps in memory and pieces combined with runs in one piece.
+
+\section{Results}\label{sec:results}
+
+\subsection{New terms}
+
+Table~\ref{tab:terms} gives the new terms of A000104 and A001419, and Table~\ref{tab:components} the five counts; its $F$ column gives A006724.
+The terms at $n = 41$ and $42$ come from the search and the 16-bit sweeps of Section~\ref{sec:error}, and those at $n = 43$ to $50$ from exact runs to $n = 43$, $44$, $45$, $46$ and $50$.
+A000105 comes from its b-file.
+At $n = 40$, $\text{A001419}(40) = 1073051863257197250101$ is still below $a(40) = 1114212033407632989366$, so at $n = 41$ polyominoes with holes outnumber those without for the first time.
+
+\begin{table}[!htbp]
+  \centering
+  \begin{tabular}{rrr}
+    \toprule
+    $n$ & A000104, without holes & A001419, with holes \\
+    \midrule
+    41 & 4320025486567288556616 & 4352712104645074863609 \\
+    42 & 16758946477869251303088 & 17649230129410250476504 \\
+    43 & 65048612954666785866679 & 71537300655036412731948 \\
+    44 & 252609689407501831000067 & 289863312298856051732003 \\
+    45 & 981460883367208541879111 & 1174139207740115687375304 \\
+    46 & 3815030495829137292573170 & 4754689837467697275861435 \\
+    47 & 14835993219498916335105345 & 19249112333624914823074872 \\
+    48 & 57719281279799432611080088 & 77910129367976120673358276 \\
+    49 & 224648455687166474646064103 & 315267982980927312052779862 \\
+    50 & 874696102158973137429495388 & 1275486508002068601737668832 \\
+    \bottomrule
+  \end{tabular}
+  \caption{New terms of A000104 and A001419.}
+  \label{tab:terms}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering
+  \footnotesize
+  \begin{tabular}{rrrrrr}
+    \toprule
+    $n$ & $F(n)$, A006724 & $R_2(n)$ & $R_4(n)$ & $M(n)$ & $D(n)$ \\
+    \midrule
+    41 & 34560203892113934050327 & 153844599679 & 24183 & 98492082007 & 36772795271 \\
+    42 & 134071571821918373469990 & 549263328294 & 0 & 212538461660 & 30648351550 \\
+    43 & 520388903635712449766902 & 595530895538 & 0 & 373961038792 & 139192096704 \\
+    44 & 2020877515256041449179842 & 2126972080014 & 71610 & 807215423974 & 115897874756 \\
+    45 & 7851687066931459562295813 & 2307884663989 & 86479 & 1422419327665 & 528024622399 \\
+    46 & 30520243966617831715685344 & 8245543032236 & 0 & 3071271433752 & 439269500138 \\
+    47 & 118687945755967524784353274 & 8953043859442 & 0 & 5419358520644 & 2007067794378 \\
+    48 & 461754250238336717240413661 & 31997290130961 & 258027 & 11704833098695 & 1668345691319 \\
+    49 & 1797187645497240387852726617 & 34764668495465 & 312179 & 20679297712833 & 7643025620359 \\
+    50 & 6997568817271558767718794004 & 124282093609496 & 0 & 44676417548264 & 6348394231538 \\
+    \bottomrule
+  \end{tabular}
+  \caption{The five counts of Equation~\eqref{eq:burnside}. $F(42)$ corrects Jensen's value, and $F(43)$ to $F(50)$ are new.}
+  \label{tab:components}
+\end{table}
+
+\subsection{The error in A006724 at n = 42}\label{sec:error}
+
+Jensen's series gives $F(42) = 134071571821918373415776$, and with it the sum in Equation~\eqref{eq:burnside} is $2 \pmod 8$.
+Burnside's lemma holds for every subgroup of the symmetry group, so each subgroup's sum must be a multiple of its order (Table~\ref{tab:subgroups}).
+
+\begin{table}[!htbp]
+  \centering
+  \begin{tabular}{llc}
+    \toprule
+    Subgroup & Sum & Residue at $n = 42$ \\
+    \midrule
+    180-degree rotation & $F + R_2 \pmod 2$ & 0 \\
+    vertical reflection & $F + M \pmod 2$ & 0 \\
+    diagonal reflection & $F + D \pmod 2$ & 0 \\
+    rotations & $F + R_2 + 2R_4 \pmod 4$ & 2 \\
+    both axis-parallel reflections & $F + R_2 + 2M \pmod 4$ & 2 \\
+    both diagonal reflections & $F + R_2 + 2D \pmod 4$ & 2 \\
+    all eight symmetries & $F + R_2 + 2R_4 + 2M + 2D \pmod 8$ & 2 \\
+    \bottomrule
+  \end{tabular}
+  \caption{The subgroup sums at $n = 42$, with $F(42)$ from Jensen's series.}
+  \label{tab:subgroups}
+\end{table}
+
+An error in $R_4$, $M$ or $D$ alone would leave two of the three sums modulo 4 at $0$, so if one count is wrong it is $F$ or $R_2$, off by $2 \pmod 4$.
+A transfer-matrix run to $N = 42$ decides which, since it computes both independently of the search.
+Five runs modulo the 16-bit moduli of Section~\ref{sec:crt}, combined by the Chinese remainder theorem, give $F$ equal to Jensen's for every $n \le 41$, $R_2$ equal to the search's for every $n \le 42$, and
+\[
+  F(42) = 134071571821918373469990,
+\]
+which is 54{,}214 more than Jensen's value.
+Since $54214 \equiv 6 \pmod 8$, this makes the sum a multiple of 8, and every later exact run gives the same $F(42)$.
+The first A006724 b-file copied Jensen's series file \parencite{Jensen:squareareaser} line for line, so the error is in the series; \textcite{GuttmannJensenWongEnting:2000}, who extended it to 42 terms, do not print its coefficients.
+
+\subsection{Checks}\label{sec:checks}
+
+\begin{itemize}
+  \item For $n \le 11$, a brute force over every fixed polyomino agrees with all five counts and $a$.
+  \item For $n \le 40$, $a(n)$ agrees with the A000104 b-file, and $R_2$, $R_4$, $M$ and $D$ with Equation~\eqref{eq:exact} and the exact-symmetry entries; for $n \le 41$, $F$ agrees with A006724.
+  \item For every $n \le 50$, $R_2$ from the sweep equals $R_2$ from the search at each kind of center, every subgroup sum is whole, and $R_4 = 2\,\text{A357647} + \text{A357648}$.
+  \item The saved pieces of the runs to $n = 45$ and $46$ combine to their outputs byte for byte, and each run to $n = 43$, $44$, $45$, $46$ and $50$ reproduces the rows of the one before. The run to $n = 45$ was stopped nine times and resumed.
+\end{itemize}
+
+Above $n = 41$ these checks reach $F$ only modulo 8: the search checks $R_2$, and the sums catch an error in $F$ only when it is not a multiple of 8.
+The runs differ in their truncation $N$, in which strips stream through disk and in how they were split, but share the sweep's code, so $F(43)$ to $F(50)$ rest on one implementation of the sweep.
+
+\subsection{The counts behind each term}\label{sec:counts}
+
+Each of $R_2$, $R_4$ and $M$ is a sum over the kind of center or axis, and the parity of $n$ decides which kinds occur.
+A half-turn about a cell center pairs every cell but that one, so $n$ is odd; about an edge midpoint or a vertex it pairs them all.
+A quarter-turn about a cell center needs $n \equiv 1 \pmod 4$, and about a vertex $n \equiv 0 \pmod 4$.
+A reflection between cells pairs every cell; one through cells allows either parity.
+So the splits are new only at even $n$ (Table~\ref{tab:centers}).
+The search also counts $M$ and $D$ by spine length (Table~\ref{tab:spine}), and the strip tables give the polyominoes by the height and length of their bounding box.
+None of these is an OEIS entry (searched November 2026).
+
+\begin{table}[!htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{rrrrrr}
+    \toprule
+    & \multicolumn{3}{c}{$R_2$, center at} & \multicolumn{2}{c}{$M$, axis} \\
+    \cmidrule(lr){2-4} \cmidrule(lr){5-6}
+    $n$ & cell center & edge midpoint & vertex & through cells & between cells \\
+    \midrule
+    41 & 153{,}844{,}599{,}679 & 0 & 0 & 98{,}492{,}082{,}007 & 0 \\
+    42 & 0 & 230{,}742{,}349{,}532 & 87{,}778{,}629{,}230 & 153{,}575{,}613{,}006 & 58{,}962{,}848{,}654 \\
+    43 & 595{,}530{,}895{,}538 & 0 & 0 & 373{,}961{,}038{,}792 & 0 \\
+    44 & 0 & 893{,}649{,}224{,}835 & 339{,}673{,}630{,}344 & 583{,}580{,}694{,}761 & 223{,}634{,}729{,}213 \\
+    45 & 2{,}307{,}884{,}663{,}989 & 0 & 0 & 1{,}422{,}419{,}327{,}665 & 0 \\
+    46 & 0 & 3{,}464{,}791{,}688{,}372 & 1{,}315{,}959{,}655{,}492 & 2{,}221{,}349{,}243{,}228 & 849{,}922{,}190{,}524 \\
+    47 & 8{,}953{,}043{,}859{,}442 & 0 & 0 & 5{,}419{,}358{,}520{,}644 & 0 \\
+    48 & 0 & 13{,}446{,}785{,}242{,}888 & 5{,}103{,}719{,}645{,}185 & 8{,}468{,}721{,}168{,}268 & 3{,}236{,}111{,}930{,}427 \\
+    49 & 34{,}764{,}668{,}495{,}465 & 0 & 0 & 20{,}679{,}297{,}712{,}833 & 0 \\
+    50 & 0 & 52{,}234{,}418{,}355{,}199 & 19{,}813{,}256{,}899{,}098 & 32{,}333{,}812{,}071{,}795 & 12{,}342{,}605{,}476{,}469 \\
+    \bottomrule
+  \end{tabular}
+  \caption{$R_2$ by the center of the half-turn and $M$ by the kind of axis, from the run to $n = 50$. The edge midpoints are counted in one orientation, so $R_2$ is the first column plus twice the second plus the third. $R_4$ is all about cell centers at $n \equiv 1 \pmod 4$ and all about vertices at $n \equiv 0 \pmod 4$, and $0$ otherwise.}
+  \label{tab:centers}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \begin{tabular}{rrrr}
+    \toprule
+    & \multicolumn{2}{c}{$M$, axis} & \\
+    \cmidrule(lr){2-3}
+    $k$ & through $k$ cells & between, $k$ pairs & $D$, $k$ diagonal cells \\
+    \midrule
+    1 & 0 & 7{,}300{,}468{,}426{,}977 & 0 \\
+    2 & 11{,}179{,}644{,}906{,}888 & 2{,}926{,}840{,}169{,}894 & 5{,}982{,}626{,}354{,}431 \\
+    3 & 0 & 1{,}221{,}031{,}350{,}158 & 0 \\
+    4 & 7{,}496{,}217{,}328{,}720 & 516{,}831{,}436{,}816 & 345{,}178{,}918{,}580 \\
+    5 & 0 & 218{,}996{,}336{,}363 & 0 \\
+    6 & 5{,}063{,}333{,}696{,}990 & 92{,}411{,}190{,}628 & 19{,}503{,}423{,}058 \\
+    7 & 0 & 38{,}753{,}742{,}146 & 0 \\
+    8 & 3{,}341{,}206{,}870{,}818 & 16{,}126{,}976{,}482 & 1{,}034{,}944{,}422 \\
+    9 & 0 & 6{,}649{,}062{,}267 & 0 \\
+    10 & 2{,}144{,}522{,}546{,}334 & 2{,}710{,}847{,}610 & 48{,}792{,}699 \\
+    11 & 0 & 1{,}090{,}233{,}169 & 0 \\
+    12 & 1{,}334{,}605{,}747{,}986 & 431{,}131{,}876 & 1{,}763{,}406 \\
+    13 & 0 & 166{,}935{,}093 & 0 \\
+    14 & 802{,}293{,}278{,}451 & 62{,}939{,}444 & 34{,}755 \\
+    15 & 0 & 22{,}938{,}891 & 0 \\
+    16 & 463{,}694{,}767{,}116 & 8{,}005{,}182 & 187 \\
+    17 and up & 508{,}292{,}928{,}492 & 3{,}753{,}473 & 0 \\
+    \midrule
+    all & 32{,}333{,}812{,}071{,}795 & 12{,}342{,}605{,}476{,}469 & 6{,}348{,}394{,}231{,}538 \\
+    \bottomrule
+  \end{tabular}
+  \caption{$M$ and $D$ at $n = 50$ by spine length $k$: the cells of the axis, the straddling pairs for an axis between cells, and the cells of the diagonal.}
+  \label{tab:spine}
+\end{table}
+
+\subsection{The exact-symmetry sequences}\label{sec:exactseq}
+
+The OEIS sorts the free hole-free polyominoes by full symmetry group: A056879, one axis-parallel reflection; A056880, both; A056881, one diagonal reflection; A056882, both; A056883, the half-turn only; A357647, the quarter-turns only; and A357648, all eight.
+\oeis{A056884} counts the asymmetric ones.
+The three group counts of Section~\ref{sec:groups} close Equation~\eqref{eq:exact}:
+\begin{equation}\label{eq:solve}
+\begin{aligned}
+  \text{A357648} &= B_{\mathrm{all}}, &
+  \text{A056880} &= (B_{\mathrm{ax}} - B_{\mathrm{all}})/2, \\
+  \text{A056882} &= (B_{\mathrm{dg}} - B_{\mathrm{all}})/2, &
+  \text{A357647} &= (R_4 - B_{\mathrm{all}})/2, \\
+  \text{A056879} &= (M - 2\,\text{A056880} - \text{A357648})/2, &
+  \text{A056881} &= (D - 2\,\text{A056882} - \text{A357648})/2,
+\end{aligned}
+\end{equation}
+\[
+  \text{A056883} = (R_2 - 2\,\text{A056880} - 2\,\text{A056882} - 2\,\text{A357647} - \text{A357648})/4,
+\]
+and A056884 is A000104 less the seven.
+The group counts agree with the brute force for $n \le 12$, and alone they reproduce A056880 and A357648 to the ends of their b-files, $n = 52$ and $77$.
+Every derived value to $n = 50$ is a whole, non-negative number, A056880, A357647 and A357648 equal their b-files, and all eight equal the entries' terms for $n \le 40$.
+Tables~\ref{tab:exact} and~\ref{tab:asym} give the new terms.
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \begin{tabular}{rrrrr}
+    \toprule
+    $n$ & A056879 & A056881 & A056882 & A056883 \\
+    \midrule
+    41 & 49{,}245{,}943{,}996 & 18{,}386{,}392{,}822 & 4{,}786 & 38{,}461{,}092{,}991 \\
+    42 & 106{,}269{,}158{,}340 & 15{,}324{,}171{,}206 & 4{,}569 & 137{,}315{,}793{,}544 \\
+    43 & 186{,}980{,}333{,}252 & 69{,}596{,}039{,}741 & 8{,}611 & 148{,}882{,}626{,}507 \\
+    44 & 403{,}607{,}573{,}001 & 57{,}948{,}927{,}766 & 9{,}607 & 531{,}742{,}927{,}807 \\
+    45 & 711{,}209{,}321{,}148 & 264{,}012{,}295{,}486 & 15{,}667 & 576{,}970{,}965{,}225 \\
+    46 & 1{,}535{,}635{,}466{,}062 & 219{,}634{,}735{,}155 & 14{,}914 & 2{,}061{,}385{,}625{,}195 \\
+    47 & 2{,}709{,}678{,}601{,}438 & 1{,}003{,}533{,}868{,}824 & 28{,}365 & 2{,}238{,}260{,}621{,}236 \\
+    48 & 5{,}852{,}416{,}067{,}312 & 834{,}172{,}813{,}839 & 31{,}814 & 7{,}999{,}322{,}211{,}312 \\
+    49 & 10{,}339{,}647{,}639{,}011 & 3{,}821{,}512{,}757{,}927 & 52{,}174 & 8{,}691{,}166{,}411{,}071 \\
+    50 & 22{,}338{,}207{,}898{,}435 & 3{,}174{,}197{,}066{,}196 & 49{,}573 & 31{,}070{,}522{,}939{,}739 \\
+    \bottomrule
+  \end{tabular}
+  \caption{The free hole-free polyominoes whose full symmetry group is one axis-parallel mirror (A056879), one diagonal mirror (A056881), both diagonal mirrors (A056882), or the half-turn (A056883).}
+  \label{tab:exact}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \begin{tabular}{rr}
+    \toprule
+    $n$ & A056884 \\
+    \midrule
+    41 & 4320025486461195012922 \\
+    42 & 16758946477610342102939 \\
+    43 & 65048612954261326672424 \\
+    44 & 252609689406508531387095 \\
+    45 & 981460883365656348895661 \\
+    46 & 3815030495825320636481030 \\
+    47 & 14835993219492964861326598 \\
+    48 & 57719281279784746699344762 \\
+    49 & 224648455687143622317830425 \\
+    50 & 874696102158916554500665748 \\
+    \bottomrule
+  \end{tabular}
+  \caption{The asymmetric free hole-free polyominoes, A056884.}
+  \label{tab:asym}
+\end{table}
+
+\section{Work and memory}\label{sec:growth}
+
+The sweep's work is measured in state-steps and its memory in \emph{peak states}, the most states held at one vertex; both are exact and the same on every machine (Table~\ref{tab:growth}).
+The search is measured in core-seconds.
+
+\begin{table}[!htbp]
+  \centering
+  \begin{tabular}{rrrrrr}
+    \toprule
+    $n$ & State-steps & Ratio & Peak states & Ratio & Widest strip's share \\
+    \midrule
+    42 & 104.9 billion & & 122.8 million & & 50\% \\
+    43 & 239.6 billion & 2.284 & 246.9 million & 2.011 & 48\% \\
+    44 & 288.7 billion & 1.205 & 307.0 million & 1.243 & 50\% \\
+    45 & 656.5 billion & 2.274 & 617.9 million & 2.013 & 48\% \\
+    46 & 791.4 billion & 1.205 & 768.2 million & 1.243 & 49\% \\
+    50 & 5{,}895.6 billion & 7.450 & 4{,}818.6 million & 6.273 & 49\% \\
+    \bottomrule
+  \end{tabular}
+  \caption{The sweep's work and memory, for one modulus. Each ratio is to the row above, over four terms for $n = 50$.}
+  \label{tab:growth}
+\end{table}
+
+\begin{itemize}
+  \item \emph{Growth.} From $n = 32$ to $50$ the work grows by $1.662$ a term and the peak by $1.580$, and a least-squares fit over the even $n$ gives the same rates, within 4\% and 1\% of every point.
+  \item \emph{Odd and even $n$.} The widest strip does about half the work and holds the memory peak. Each odd $n$ adds a new widest strip, and the even $n$ after it reuses it, so the work grows about 2.28 times at an odd step and 1.20 at an even one. Against the fit, odd $n$ take $1.42$ times more work and $1.26$ times more memory.
+  \item \emph{Memory per peak state.} About 630 bytes with 64-bit counts, and 220 with 16-bit counts.
+  \item \emph{The search} took 69{,}344 core-seconds at $n = 43$, 578{,}755 at $n = 46$ and 9{,}419{,}933 at $n = 50$, growing $2.009$ a term from $n = 46$ to $50$ on one processor. It needs under 20~MB and keeps every core busy. $R_2$'s three jobs take 54 to 56\% of it and serve only as a check on the sweep.
+  \item \emph{A cost of parity.} The search grows a set while it has fewer than $n$ cells, so at even $n$ every $(n-1)$-cell set in a job whose sizes are all odd scans orbits that cannot fit. Those jobs took 1.93 times as long at $n = 38$ as at $n = 37$ for the same counts.
+\end{itemize}
+
+\section{The constant and the growth rate}\label{sec:slope}
+
+Write the sweep's work as $c\,g^n$.
+Faster code and smaller states lower $c$; better pruning lowers $g$.
+The work rises about $2.75$ times from one even $n$ to the next, so a speedup below $2.75$ reaches no further even target in the same time.
+A lower $g$ compounds with every term.
+The rates $1.53$ and $1.44$ that \textcite[Table~2]{BarequetBenShachar:2026} measured for the unrotated and rotated transfer matrices for fixed polyominoes, from $n = 30$ to $40$, are illustrative targets: nothing yet shows that a sweep for polygons reaches them.
+
+\section{Further work}\label{sec:further}
+
+\begin{itemize}
+  \item \emph{The sweep's growth rate.} The pruning bound counts only the columns a state needs to reach the strip's length. An exact least completion area for each state would prune more. The 45-degree rotated sweep of \textcite{BarequetBenShachar:2026} lowered the growth of the polyomino transfer matrix from $1.53$ to $1.44$; for polygons, the $R_2$ test would have to be derived again on the rotated lattice.
+  \item \emph{The search's growth rate.} The search grows faster than the sweep, $2.01$ against $1.65$ a term from $n = 46$ to $50$, and its share of the work rose from about a third at $n = 43$ to 0.68 of the sweeps' at $n = 50$. Proposition~\ref{prop:mirror} and its analogue for $D$ turn $M$ and $D$ into transfer matrices of half the size, as \textcite{Shirakawa:2025} does for the mirror classes of all polyominoes.
+  \item \emph{The search's constant.} Stopping each job one level early where no orbit fits removes the parity cost, and skipping $R_2$'s jobs halves the search at the price of its check on the sweep.
+  \item \emph{Measuring progress.} State-steps measure the growth rate exactly on any machine, and a fit over $n = 28$ to $36$ takes minutes. A change is kept only if $F$ still matches A006724, $R_2$ still agrees by center, and every subgroup sum is whole. A change that multiplies $c$ by $\alpha < 1$ and $g$ by $\beta > 1$ wins only below $n = \log(1/\alpha) / \log \beta$, so a single timing at small $n$ cannot rank it.
+\end{itemize}
+
+\appendix
+
+\section{Data and programs}\label{sec:data}
+
+The programs, data and \LaTeX{} source are at \url{https://github.com/charlesreid1/A000104}.
+\begin{itemize}
+  \item \texttt{data/components-50.txt}: $n$, $F$, $R_2$, $R_4$, $M$, $D$ and $a(n)$ for $n \le 50$.
+  \item \texttt{data/groups-50.txt}: $B_{\mathrm{ax}}$, $B_{\mathrm{dg}}$ and $B_{\mathrm{all}}$ for $n \le 50$.
+  \item \texttt{data/terms-50.txt}: the new terms; \texttt{data/residues-42*.txt}: the 16-bit sweeps at $n = 42$.
+  \item \texttt{rust/}: the program; \texttt{python/a000104.py}: the Python program it was ported from.
+  \item \texttt{checks.py}: the checks of Section~\ref{sec:checks}, and \texttt{exact}, which solves Equation~\eqref{eq:solve}.
+\end{itemize}
+From the repository's top directory:
+\begin{verbatim}
+cd rust && cargo build --release && cd ..
+B=rust/target/release/a000104
+$B terms 28 --check data
+$B components 36 --r2 both
+python3 checks.py crt data/components-42.txt data/residues-42*.txt
+python3 checks.py subgroups data/components-50.txt
+$B groups 50 > groups-50.txt
+python3 checks.py exact data/components-50.txt groups-50.txt
+\end{verbatim}
+A run split into pieces combines to the run in one piece:
+\begin{verbatim}
+$B strips 32 --modulus 2^64 --strips 16 --checkpoint-dir S1
+$B strips 32 --modulus 2^64 --strips 1-15 --checkpoint-dir S2
+$B strips 32 --modulus 2^61-1 --checkpoint-dir S3
+$B search 32 --checkpoint-dir U
+$B combine 32 S1 S2 S3 U
+\end{verbatim}
+
+\printreferences
+
+\end{document}

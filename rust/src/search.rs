@@ -1,4 +1,6 @@
-//! R2, R4, M and D by a Redelmeier search over the orbits of one symmetry.
+//! R2, R4, M and D by a Redelmeier search over the orbits of one symmetry, and the counts
+//! symmetric under both axis mirrors, both diagonal mirrors or all eight symmetries over the
+//! orbits of the group they generate.
 //!
 //! A polyomino fixed by a symmetry g is a union of g-orbits. The search grows connected unions
 //! of orbits from a forced core and tracks the Euler characteristic V - E + F one cell at a time;
@@ -13,7 +15,7 @@ type Symmetry = fn(i32, i32) -> (i32, i32);
 
 const NONE: u32 = u32::MAX;
 
-/// Orbits of one symmetry on the cells within distance n + 1 of the origin.
+/// Orbits of a group of symmetries on the cells within distance n + 1 of the origin.
 struct Orbits {
     n: usize,
     r: i32,
@@ -26,7 +28,8 @@ struct Orbits {
 }
 
 impl Orbits {
-    fn new(n: usize, g: Symmetry) -> Self {
+    /// The orbits of the group the symmetries `gens` generate.
+    fn new(n: usize, gens: &[Symmetry]) -> Self {
         let r = n as i32 + 3;
         let s = (2 * r + 1) as usize;
         let lim = n as i32 + 1;
@@ -35,14 +38,18 @@ impl Orbits {
         let mut members = vec![Vec::new(); s * s];
         for x in -lim..=lim {
             for y in -lim..=lim {
+                // The orbit: every image under the generators, until no new cell appears.
                 let mut orb = vec![(x, y)];
-                loop {
-                    let (px, py) = *orb.last().unwrap();
-                    let q = g(px, py);
-                    if q == orb[0] {
-                        break;
+                let mut i = 0;
+                while i < orb.len() {
+                    let (px, py) = orb[i];
+                    for g in gens {
+                        let q = g(px, py);
+                        if !orb.contains(&q) {
+                            orb.push(q);
+                        }
                     }
-                    orb.push(q);
+                    i += 1;
                 }
                 if orb.iter().all(|&(u, v)| u.abs() <= lim && v.abs() <= lim) {
                     let mut ids: Vec<u32> = orb.iter().map(|&c| idx(c) as u32).collect();
@@ -234,7 +241,7 @@ pub struct Symmetric {
 }
 
 struct Job {
-    g: Symmetry,
+    gens: Vec<Symmetry>,
     /// Size of an orbit away from the center.
     orbit: usize,
     runs: Vec<(Vec<Cell>, Vec<Cell>)>,
@@ -247,33 +254,33 @@ fn jobs(n: usize) -> Vec<Job> {
     let one = |core: Vec<Cell>| vec![(core, Vec::new())];
     vec![
         Job {
-            g: |x, y| (-x, -y),
+            gens: vec![|x, y| (-x, -y)],
             orbit: 2,
             runs: one(vec![(0, 0)]),
         },
         Job {
-            g: |x, y| (1 - x, -y),
+            gens: vec![|x, y| (1 - x, -y)],
             orbit: 2,
             runs: one(vec![(0, 0), (1, 0)]),
         },
         Job {
-            g: |x, y| (1 - x, 1 - y),
+            gens: vec![|x, y| (1 - x, 1 - y)],
             orbit: 2,
             runs: one(quad.clone()),
         },
         Job {
-            g: |x, y| (-y, x),
+            gens: vec![|x, y| (-y, x)],
             orbit: 4,
             runs: one(vec![(0, 0)]),
         },
         Job {
-            g: |x, y| (1 - y, x),
+            gens: vec![|x, y| (1 - y, x)],
             orbit: 4,
             runs: one(quad),
         },
         // Mirror through cell centers: the axis cells are exactly a column of k.
         Job {
-            g: |x, y| (-x, y),
+            gens: vec![|x, y| (-x, y)],
             orbit: 2,
             runs: (1..=lim)
                 .map(|k| {
@@ -289,7 +296,7 @@ fn jobs(n: usize) -> Vec<Job> {
         },
         // Mirror between cells: the straddling pairs are exactly k in a column.
         Job {
-            g: |x, y| (1 - x, y),
+            gens: vec![|x, y| (1 - x, y)],
             orbit: 2,
             runs: (1..=lim / 2)
                 .map(|k| {
@@ -304,7 +311,7 @@ fn jobs(n: usize) -> Vec<Job> {
         },
         // Diagonal mirror: k diagonal cells and the cells at their shared corners.
         Job {
-            g: |x, y| (y, x),
+            gens: vec![|x, y| (y, x)],
             orbit: 2,
             runs: (1..=(lim + 1) / 3)
                 .map(|k| {
@@ -370,7 +377,7 @@ fn prepared(n: usize, with_r2: bool) -> (Vec<Job>, Vec<Orbits>) {
             job.runs.clear();
         }
     }
-    let orbits = jobs.par_iter().map(|j| Orbits::new(n, j.g)).collect();
+    let orbits = jobs.par_iter().map(|j| Orbits::new(n, &j.gens)).collect();
     (jobs, orbits)
 }
 
@@ -384,14 +391,30 @@ pub fn units(n: usize, with_r2: bool) -> Vec<Unit> {
 /// `checkpoint` and saving the others there. Without `with_r2` the three R2 searches, the
 /// costliest, are skipped and R2 is left at zero.
 pub fn symmetric(n: usize, with_r2: bool, checkpoint: Option<&Checkpoint>) -> Symmetric {
+    assemble(n, run_units(n, with_r2, checkpoint, |_| true))
+}
+
+/// The counts by size of the units of `units(n, with_r2)` whose place in that list passes
+/// `pick`, run as `symmetric` runs them.
+pub fn run_units(
+    n: usize,
+    with_r2: bool,
+    checkpoint: Option<&Checkpoint>,
+    pick: impl Fn(usize) -> bool + Sync,
+) -> Vec<(Unit, Vec<u64>)> {
     let (jobs, orbits) = prepared(n, with_r2);
-    let units = units_of(n, &jobs, &orbits);
-    let results: Vec<(usize, Vec<u64>)> = units
+    let units: Vec<Unit> = units_of(n, &jobs, &orbits)
+        .into_iter()
+        .enumerate()
+        .filter(|(i, _)| pick(*i))
+        .map(|(_, u)| u)
+        .collect();
+    units
         .par_iter()
         .with_max_len(1)
         .map(|u| {
             if let Some(counts) = checkpoint.and_then(|ck| ck.read_unit(n, u)) {
-                return (u.job, counts);
+                return (*u, counts);
             }
             let split = if u.parts > 1 { 8 } else { usize::MAX };
             let mut walker = Walker::new(&orbits[u.job], split, u.parts, u.id);
@@ -400,15 +423,30 @@ pub fn symmetric(n: usize, with_r2: bool, checkpoint: Option<&Checkpoint>) -> Sy
             if let Some(ck) = checkpoint {
                 ck.write_unit(n, u, &walker.counts);
             }
-            (u.job, walker.counts)
+            (*u, walker.counts)
         })
-        .collect();
-    let mut by_job = vec![vec![0u64; n + 1]; jobs.len()];
-    for (ji, counts) in results {
-        for (t, c) in by_job[ji].iter_mut().zip(counts) {
+        .collect()
+}
+
+/// The jobs of the search, in unit order: R2 about a cell center, an edge midpoint and a
+/// vertex; R4 about a cell center and a vertex; M through cells and between cells; D. A job's
+/// run r has a spine of r + 1 axis cells, straddling pairs or diagonal cells (jobs 5 to 7).
+pub const JOBS: usize = 8;
+
+/// Each job's counts by size, summed over its units' counts.
+pub fn by_job(n: usize, results: impl IntoIterator<Item = (Unit, Vec<u64>)>) -> Vec<Vec<u64>> {
+    let mut by_job = vec![vec![0u64; n + 1]; JOBS];
+    for (u, counts) in results {
+        for (t, c) in by_job[u.job].iter_mut().zip(counts) {
             *t += c;
         }
     }
+    by_job
+}
+
+/// R2, R4, M and D from the units' counts.
+pub fn assemble(n: usize, results: impl IntoIterator<Item = (Unit, Vec<u64>)>) -> Symmetric {
+    let by_job = by_job(n, results);
     let at = |j: usize, w: usize| by_job[j][w];
     let size = 0..=n;
     Symmetric {
@@ -420,5 +458,69 @@ pub fn symmetric(n: usize, with_r2: bool, checkpoint: Option<&Checkpoint>) -> Sy
         m: size.clone().map(|w| at(5, w) + at(6, w)).collect(),
         d: size.map(|w| at(7, w)).collect(),
         r2_parts: [by_job[0].clone(), by_job[1].clone(), by_job[2].clone()],
+    }
+}
+
+/// The fixed hole-free polyominoes symmetric under a group of symmetries, by size 0..=n.
+pub struct Groups {
+    /// Both axis mirrors (and the half-turn).
+    pub b_ax: Vec<u64>,
+    /// Both diagonal mirrors (and the half-turn).
+    pub b_dg: Vec<u64>,
+    /// All eight symmetries of the square.
+    pub b_all: Vec<u64>,
+}
+
+/// The searches over groups: for each group and each center its half-turn allows, the group's
+/// generators and the forced core, which is the half-turn's (jobs 0 to 2) at that center. The
+/// edge-midpoint job counts one orientation, as R2's does.
+fn group_jobs() -> Vec<(usize, Job)> {
+    let quad = vec![(0, 0), (1, 0), (0, 1), (1, 1)];
+    let job = |gens: Vec<Symmetry>, orbit: usize, core: Vec<Cell>| Job {
+        gens,
+        orbit,
+        runs: vec![(core, Vec::new())],
+    };
+    vec![
+        // Both axis mirrors, about a cell center, a horizontal-edge midpoint and a vertex.
+        (0, job(vec![|x, y| (-x, y), |x, y| (x, -y)], 4, vec![(0, 0)])),
+        (0, job(vec![|x, y| (1 - x, y), |x, y| (x, -y)], 4, vec![(0, 0), (1, 0)])),
+        (0, job(vec![|x, y| (1 - x, y), |x, y| (x, 1 - y)], 4, quad.clone())),
+        // Both diagonal mirrors, about a cell center and a vertex.
+        (1, job(vec![|x, y| (y, x), |x, y| (-y, -x)], 4, vec![(0, 0)])),
+        (1, job(vec![|x, y| (y, x), |x, y| (1 - y, 1 - x)], 4, quad.clone())),
+        // All eight, about a cell center and a vertex.
+        (2, job(vec![|x, y| (-y, x), |x, y| (-x, y)], 8, vec![(0, 0)])),
+        (2, job(vec![|x, y| (1 - y, x), |x, y| (1 - x, y)], 8, quad)),
+    ]
+}
+
+/// Runs the searches over groups, in parallel and each whole.
+pub fn groups(n: usize) -> Groups {
+    let jobs = group_jobs();
+    let counts: Vec<(usize, Vec<u64>)> = jobs
+        .par_iter()
+        .enumerate()
+        .map(|(i, (group, job))| {
+            let orbits = Orbits::new(n, &job.gens);
+            let mut walker = Walker::new(&orbits, usize::MAX, 1, 0);
+            let (core, forbid) = &job.runs[0];
+            walker.run(core, forbid);
+            // The edge-midpoint job (1) stands for both orientations.
+            let k = if i == 1 { 2 } else { 1 };
+            (*group, walker.counts.iter().map(|c| k * c).collect())
+        })
+        .collect();
+    let sum = |g: usize| {
+        let mut v = vec![0u64; n + 1];
+        for (_, c) in counts.iter().filter(|(h, _)| *h == g) {
+            v.iter_mut().zip(c).for_each(|(t, x)| *t += x);
+        }
+        v
+    };
+    Groups {
+        b_ax: sum(0),
+        b_dg: sum(1),
+        b_all: sum(2),
     }
 }
