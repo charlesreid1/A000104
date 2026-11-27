@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>A000104 Explorer</title>
+<title>A000104 - Unholey Polyominoes</title>
 <style>
 /* Michroma, Chakra Petch and Share Tech Mono: Latin and Latin-extended WOFF2 subsets
    from Google Fonts, embedded so the board loads nothing over the network.
@@ -391,6 +391,8 @@ input[type=range]{width:100%;accent-color:var(--amber)}
 .xref .ref,.src .ref{display:block;color:inherit;text-decoration:none}
 .xref .tag,.src .tag{color:var(--putty);border-color:rgba(200,191,162,.4);font-size:10px;margin-right:6px;vertical-align:1px;min-width:38px;text-align:center}
 a.ref:hover{color:var(--ink)}
+a.path{color:inherit;text-decoration:none;border-bottom:1px dotted var(--faint)}
+a.path:hover{color:var(--ink);border-bottom-color:var(--ink)}
 a.ref:hover .pg{color:var(--amber)}
 .pg{color:var(--dim);margin-left:4px}
 .xreg td{color:#b5b9ab}
@@ -461,6 +463,8 @@ a.ref:hover .pg{color:var(--amber)}
 .walk em.th{color:var(--cyan)}
 .eq{font:15px/1.5 var(--mono);color:var(--cyan);padding:8px 10px;border-left:2px solid var(--cyan-lo);background:rgba(116,219,207,.04);overflow-wrap:anywhere}
 .eq.ink{color:var(--ink);border-left-color:var(--hair-2);background:rgba(255,255,255,.02)}
+.eqa{display:grid;grid-template-columns:max-content max-content minmax(0,1fr);column-gap:.6em}
+.eqa > .w{grid-column:1/-1}
 .mimic svg{min-width:760px}
 .mimic .node{cursor:pointer}
 .mimic .node:hover .box{stroke:rgba(255,179,71,.6)}
@@ -503,6 +507,14 @@ a.ref:hover .pg{color:var(--amber)}
 .cores figcaption{font:10px/1.35 var(--mono);color:var(--dim);margin-top:4px}
 .cores figcaption b{display:block;font-weight:400;color:var(--ink);letter-spacing:.08em}
 </style>
+
+<style>
+/* v1/v2 switch */
+.titleblock .layer{grid-column:1/-1;flex-direction:row;align-items:center;gap:10px}
+.layer a{font:400 13px/1 var(--mono);letter-spacing:.12em;color:var(--dim);text-decoration:none;padding:4px 9px;border:1px solid var(--hair-2);border-radius:2px}
+.layer a.on{color:#0b0d0c;background:var(--amber);border-color:var(--amber)}
+.layer a:not(.on):hover{color:var(--ink);border-color:var(--ink)}
+</style>
 </head>
 <body>
 <div class="frame">
@@ -510,19 +522,20 @@ a.ref:hover .pg{color:var(--amber)}
 <header class="head">
   <div class="plate">
     <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
-    <div class="plate-main">A000104 · UNHOLEY POLYOMINOES</div>
-    <div class="plate-sub">Explorer · the transfer matrix, the orbit search and the checks behind A000104(41) to A000104(46)</div>
+    <div class="plate-main">A000104<br>UNHOLEY POLYOMINOES</div>
+    <div class="plate-sub">Explorer · the transfer matrix, the orbit search and the checks behind A000104(41) to A000104(50)</div>
     <span class="led cyan idle" id="masterLed" title="Master lamp: breathes when every check holds"></span>
   </div>
   <div class="titleblock" aria-label="Title block">
+    <div class="layer"><span>LAYER</span><a href="index.html" class="on" title="Sheet 1: the algorithms behind A000104(41) to A000104(50)">V1</a><a href="index2.html" title="Sheet 2: split runs, symmetry searches and the sequences to n = 50">V2</a></div>
     <div><span>SHEET</span><b><span id="sheetNo">01</span> OF 09</b></div>
-    <div><span>REV.</span><b>A</b></div>
-    <div><span>DRAWN</span><b>2026-11-08</b></div>
+    <div><span>REV.</span><b>B</b></div>
+    <div><span>DRAWN</span><b>2026-11-26</b></div>
     <div><span>SOURCE</span><b><a href="https://github.com/charlesreid1/A000104/tree/main/rust">RUST/</a> · <a href="https://github.com/charlesreid1/A000104/tree/main/tex">TEX/</a></b></div>
   </div>
 </header>
 
-<p class="brief">The program that computed A000104(41) to A000104(46), taken apart into its phases. Each bay runs the real algorithm in this page, ported from <a href="https://github.com/charlesreid1/A000104/blob/main/rust/src/tm.rs"><code>rust/src/tm.rs</code></a>, <a href="https://github.com/charlesreid1/A000104/blob/main/rust/src/search.rs"><code>rust/src/search.rs</code></a> and <a href="https://github.com/charlesreid1/A000104/blob/main/python/a000104.py"><code>python/a000104.py</code></a>, at sizes a browser handles in a second; the values at n = 41 to 46 come from <a href="https://github.com/charlesreid1/A000104/blob/main/data/components-46.txt"><code>data/components-46.txt</code></a>. Notes on the left cite <a href="https://github.com/charlesreid1/A000104/blob/main/tex/a000104.tex"><code>tex/a000104.tex</code></a> by section heading.</p>
+<p class="brief">The program that computed A000104(41) to A000104(50), taken apart into its phases. Each bay runs the real algorithm in this page, ported from <a href="https://github.com/charlesreid1/A000104/blob/main/rust/src/tm.rs"><code>rust/src/tm.rs</code></a>, <a href="https://github.com/charlesreid1/A000104/blob/main/rust/src/search.rs"><code>rust/src/search.rs</code></a> and <a href="https://github.com/charlesreid1/A000104/blob/main/python/a000104.py"><code>python/a000104.py</code></a>, at sizes a browser handles in a second; the values at n = 41 to 50 come from <a href="https://github.com/charlesreid1/A000104/blob/main/data/components-50.txt"><code>data/components-50.txt</code></a>. Notes on the left cite <a href="../tex/a000104-v2.pdf">tex/a000104-v2.pdf</a> by section heading.</p>
 
 <nav class="keys" role="tablist" aria-label="Phases">
   <button class="key" role="tab" id="tab-pipeline" aria-controls="bay-pipeline"><i class="lamp"></i><span class="kn">1</span><span class="kl">Pipeline</span></button>
@@ -544,18 +557,18 @@ a.ref:hover .pg{color:var(--amber)}
       <article class="pr">
         <h3>Five counts</h3>
         <p>Burnside's lemma counts orbits as the average number of elements each group element fixes. The eight symmetries of the square act on the fixed hole-free n-ominoes, and the orbits are the free ones, so A000104(n) = (F + R2 + 2 R4 + 2 M + 2 D) / 8.</p>
-        <p>F counts every fixed hole-free n-omino (A006724). R2, R4, M and D count those with a half-turn, a quarter-turn, a vertical mirror and a diagonal mirror symmetry. At n = 46 the largest of the four is about 3 × 10⁻¹³ of F.</p>
-        <span class="src"><a class="ref" href="../tex/a000104.pdf#page=3"><span class="tag">TEX</span>§2.2 Counting by symmetry › The Burnside formula</a></span>
+        <p>F counts every fixed hole-free n-omino (A006724). R2, R4, M and D count those with a half-turn, a quarter-turn, a vertical mirror and a diagonal mirror symmetry. At n = 50 the largest of the four is about 2 × 10⁻¹⁴ of F.</p>
+        <span class="src"><a class="ref" href="../tex/a000104-v2.pdf#page=2"><span class="tag">TEX</span>§2.2 Counting by symmetry › The Burnside formula</a></span>
       </article>
       <article class="pr">
         <h3>Two engines</h3>
         <p>A transfer matrix over self-avoiding polygons gives F, and a test at each polygon's center inside the same sweep gives R2. A Redelmeier search over the orbits of each symmetry gives R4, M and D, and R2 again as a check.</p>
-        <span class="src"><a class="ref" href="../tex/a000104.pdf#page=6"><span class="tag">TEX</span>§3 Algorithms</a><a class="ref" href="https://github.com/charlesreid1/A000104/tree/main/rust/src" target="_blank" rel="noopener"><span class="tag">RUST</span>src/tm.rs, src/search.rs, src/lib.rs</a></span>
+        <span class="src"><a class="ref" href="../tex/a000104-v2.pdf#page=6"><span class="tag">TEX</span>§3 Algorithms</a><span class="ref"><span class="tag">RUST</span><a class="path" href="https://github.com/charlesreid1/A000104/blob/main/rust/src/tm.rs" target="_blank" rel="noopener">src/tm.rs</a>, <a class="path" href="https://github.com/charlesreid1/A000104/blob/main/rust/src/search.rs" target="_blank" rel="noopener">src/search.rs</a>, <a class="path" href="https://github.com/charlesreid1/A000104/blob/main/rust/src/lib.rs" target="_blank" rel="noopener">src/lib.rs</a></span></span>
       </article>
       <article class="pr">
         <h3>Exact from residues</h3>
         <p>The sweep counts in 64-bit words, once modulo 2⁶⁴ and once modulo the prime 2⁶¹ − 1, and the Chinese remainder theorem rebuilds each count from the two residues.</p>
-        <span class="src"><a class="ref" href="../tex/a000104.pdf#page=10"><span class="tag">TEX</span>§3.4 Algorithms › Exact counts from residues</a></span>
+        <span class="src"><a class="ref" href="../tex/a000104-v2.pdf#page=9"><span class="tag">TEX</span>§3.5 Algorithms › Exact counts from residues</a></span>
       </article>
       <article class="pr">
         <h3>Reading the diagram</h3>
@@ -566,10 +579,10 @@ a.ref:hover .pg{color:var(--amber)}
       <div class="mod" data-xref="burn">
         <div class="lab"><span>Burnside assembly</span><span class="sub">A000104(n) = (F + R2 + 2 R4 + 2 M + 2 D) / 8</span></div>
         <div class="rowx">
-          <div class="stepper"><span class="tag">n</span><button id="pnDn" aria-label="Previous n">−</button><span class="val n" id="pnV">46</span><button id="pnUp" aria-label="Next n">+</button></div>
+          <div class="stepper"><span class="tag">n</span><button id="pnDn" aria-label="Previous n">−</button><span class="val n" id="pnV">50</span><button id="pnUp" aria-label="Next n">+</button></div>
           <span class="pill cy" id="pnLock">Σ ≡ 0 mod 8</span>
           <span class="sp"></span>
-          <span class="hint" id="pnSrc">from data/components-46.txt</span>
+          <span class="hint" id="pnSrc">from data/components-50.txt</span>
         </div>
         <div style="margin-top:12px" class="bigline"><span class="dim mono">A000104(n)</span><span class="bigv" id="pnA">0</span></div>
         <div class="tbl-wrap" style="margin-top:10px"><table class="reg tight"><tbody id="pnKv"></tbody></table></div>
@@ -584,7 +597,7 @@ a.ref:hover .pg{color:var(--amber)}
     </div>
     <div class="mod">
       <div class="lab"><span>Register · where each phase lives</span><span class="sub">bay · manuscript section · code</span></div>
-      <div class="tbl-wrap"><table class="reg tight xreg"><thead><tr><th>Phase</th><th>Bay</th><th>TEX · a000104.pdf</th><th>RUST · rust/</th></tr></thead><tbody id="regTbl"></tbody></table></div>
+      <div class="tbl-wrap"><table class="reg tight xreg"><thead><tr><th>Phase</th><th>Bay</th><th>TEX · a000104-v2.pdf</th><th>RUST · rust/</th></tr></thead><tbody id="regTbl"></tbody></table></div>
     </div>
   </div>
 </section>
@@ -598,27 +611,27 @@ a.ref:hover .pg{color:var(--amber)}
         <h3>Hole-free means one polygon</h3>
         <p>A polyomino has no holes exactly when its boundary is a single self-avoiding polygon. A <em>pinch</em>, a vertex where only two diagonally opposite cells are present, always encloses a hole: the path of cells joining the two, closed through the pinch, cuts off one of the empty cells there.</p>
         <p>So F(n) is A006724, the self-avoiding polygons of area n, and the transfer matrix can count polygons in place of polyominoes.</p>
-        <span class="src"><a class="ref" href="../tex/a000104.pdf#page=4"><span class="tag">TEX</span>§2.3 Counting by symmetry › Hole-free polyominoes are polygons</a></span>
+        <span class="src"><a class="ref" href="../tex/a000104-v2.pdf#page=3"><span class="tag">TEX</span>§2.3 Counting by symmetry › Hole-free polyominoes are polygons</a></span>
       </article>
       <article class="pr">
         <h3>Holes by the Euler characteristic</h3>
         <p>For a connected union of closed cells, χ = V − E + F is 1 minus the number of holes, where V, E and F count its distinct corners, edges and cells. The search keeps χ as it adds cells.</p>
-        <span class="src"><a class="ref" href="../tex/a000104.pdf#page=9"><span class="tag">TEX</span>§3.3 Algorithms › The search for the symmetric counts</a></span>
+        <span class="src"><a class="ref" href="../tex/a000104-v2.pdf#page=9"><span class="tag">TEX</span>§3.3 Algorithms › The search for the symmetric counts</a></span>
       </article>
       <article class="pr">
         <h3>Forced cores</h3>
         <p>A rotation that maps a hole-free polyomino onto itself has its center in the interior, so the one, two or four cells around the center belong to it. A mirror line meets it in one segment, so the cells on the axis form one unbroken run.</p>
-        <span class="src"><a class="ref" href="../tex/a000104.pdf#page=4"><span class="tag">TEX</span>§2.4 Counting by symmetry › Forced cores</a></span>
+        <span class="src"><a class="ref" href="../tex/a000104-v2.pdf#page=4"><span class="tag">TEX</span>§2.4 Counting by symmetry › Forced cores</a></span>
       </article>
       <article class="pr">
-        <h3>The bench</h3>
+        <h3>The interactive panels</h3>
         <p class="on"><span class="tag">ON THE PANEL</span>Click or drag on the grid to place cells. The eight images light cyan where the symmetry maps the shape onto a translate of itself; the Burnside row adds up to the number of symmetries that fix it.</p>
       </article>
     </div>
     <div class="specs">
       <div class="g2">
         <div class="mod" data-xref="bench">
-          <div class="lab"><span>Bench · draw a polyomino</span><span class="sub">click toggles · drag paints</span></div>
+          <div class="lab"><span>Polyomino drawing grid</span><span class="sub">click toggles · drag paints</span></div>
           <div class="well"><canvas id="symCv" class="cv-grid" tabindex="0" aria-label="Grid for drawing a polyomino"></canvas></div>
           <div class="rowx" style="margin-top:10px">
             <button class="btn" data-sym="hf7">7 · no hole</button>
@@ -637,8 +650,10 @@ a.ref:hover .pg{color:var(--amber)}
             <div class="well"><canvas id="symImg" class="cv-imgs" aria-label="The eight images of the polyomino"></canvas></div>
           </div>
           <div class="mod" data-xref="terms">
-            <div class="lab"><span>Its terms in the Burnside sum</span><span class="sub">symmetries that fix it</span></div>
+            <div class="lab"><span>Symmetries that give back the drawn polyomino</span><span class="sub">up to a shift · one term of the Burnside sum each</span></div>
             <div class="eq ink" id="symBurn"></div>
+            <p class="legend" id="symSumTxt"></p>
+            <div class="tbl-wrap" id="symTblWrap"><table class="reg tight"><thead><tr><th>Symmetry</th><th>Term</th><th>Shape given back</th></tr></thead><tbody id="symTbl"></tbody></table></div>
             <p class="legend" id="symOrbit"></p>
           </div>
         </div>
@@ -656,7 +671,7 @@ a.ref:hover .pg{color:var(--amber)}
         <h3>The state</h3>
         <p>The polygon sits in a strip of W cell rows. The sweep visits vertices bottom to top within a column and columns left to right, and after each vertex the cut between visited and unvisited vertices crosses W + 2 edges.</p>
         <p>For each crossed edge the state holds 0 if the polygon does not use it, and 1 or 2 if it carries the lower or upper end of an arc drawn so far. Arcs cannot cross, so the 1s and 2s nest like parentheses. A state is a 64-bit word, 2 bits per edge.</p>
-        <span class="src"><a class="ref" href="../tex/a000104.pdf#page=6"><span class="tag">TEX</span>§3.1 Algorithms › The transfer matrix for F · after Enting (1980), Sects. 4 and 5</a></span>
+        <span class="src"><a class="ref" href="../tex/a000104-v2.pdf#page=6"><span class="tag">TEX</span>§3.1 Algorithms › The transfer matrix for F · after Enting (1980), Sects. 4 and 5</a></span>
       </article>
       <article class="pr">
         <h3>The step at a vertex</h3>
@@ -668,7 +683,7 @@ a.ref:hover .pg{color:var(--amber)}
         <p>A cell is inside when an odd number of used edges lies below it in its column, and the state gives that parity as the sweep passes the cell. Each state carries one count per area.</p>
       </article>
       <article class="pr">
-        <h3>The bench</h3>
+        <h3>The interactive panels</h3>
         <p class="on"><span class="tag">ON THE PANEL</span>Draw a hole-free polyomino in the strip, then scrub the vertex rail or press ← →. The amber ring is the next vertex; the dashed line is the cut. The full sweep follows every successor; here the polygon picks one at each vertex.</p>
       </article>
     </div>
@@ -712,7 +727,7 @@ a.ref:hover .pg{color:var(--amber)}
       <article class="pr">
         <h3>Layers and state-steps</h3>
         <p>The states at one point of the sweep form a layer. Each state is a word and a window of counts by area, and the unit of work is the state-step, one state processed at one vertex. State-steps and peak states are exact and the same on every machine.</p>
-        <span class="src"><a class="ref" href="../tex/a000104.pdf#page=11"><span class="tag">TEX</span>§4.1 The program › The sweep's states</a></span>
+        <span class="src"><a class="ref" href="../tex/a000104-v2.pdf#page=11"><span class="tag">TEX</span>§4.1 The program › The sweep</a></span>
       </article>
       <article class="pr">
         <h3>Pruning</h3>
@@ -721,13 +736,13 @@ a.ref:hover .pg{color:var(--amber)}
       <article class="pr">
         <h3>The mirror merge</h3>
         <p>The strip is symmetric top to bottom, so at a column boundary a state and its mirror image, positions reversed and labels 1 and 2 swapped, have the same completions. The two merge into one. At N = 24 this removes 44% of the states at column boundaries.</p>
-        <span class="src"><a class="ref" href="https://github.com/charlesreid1/A000104/blob/main/rust/src/tm.rs" target="_blank" rel="noopener"><span class="tag">RUST</span>src/tm.rs · next_column(), mirror()</a><a class="ref" href="../tex/a000104.pdf#page=7"><span class="tag">TEX</span>§3.1 · The mirror merge · after Barequet and Ben-Shachar (2026), Sect. 4.3</a></span>
+        <span class="src"><a class="ref" href="https://github.com/charlesreid1/A000104/blob/main/rust/src/tm.rs" target="_blank" rel="noopener"><span class="tag">RUST</span>src/tm.rs · next_column(), mirror()</a><a class="ref" href="../tex/a000104-v2.pdf#page=7"><span class="tag">TEX</span>§3.1 · The mirror merge · after Barequet and Ben-Shachar (2026), Sect. 4.3</a></span>
       </article>
       <article class="pr">
         <h3>Shards and occupancy groups</h3>
         <p>A layer of 16,384 states or more splits into four shards per thread by a multiplicative hash of the word. A step runs in two passes: each shard maps its states to successors and routes them to their new shard, then each shard adds up what it received.</p>
         <p>While the sweep works on one window of rows, states that differ in the occupancy outside the window never combine. Under a memory limit these groups go to bucket files on disk, and each bucket is stepped in memory.</p>
-        <span class="src"><a class="ref" href="../tex/a000104.pdf#page=10"><span class="tag">TEX</span>§3.5 Algorithms › Independent pieces · after Jensen (2003)</a></span>
+        <span class="src"><a class="ref" href="../tex/a000104-v2.pdf#page=10"><span class="tag">TEX</span>§3.6 Algorithms › Independent pieces · after Jensen (2003)</a></span>
       </article>
     </div>
     <div class="specs">
@@ -775,7 +790,7 @@ a.ref:hover .pg{color:var(--amber)}
           <div class="well"><canvas id="swGrowCv" class="cv-chart" aria-label="State-steps by N on a log scale"></canvas></div>
           <div class="rowx" style="margin-top:10px"><button class="btn" id="swGrowRun">Measure N = 8 to 22</button><span class="hint" id="swGrowStamp"></span></div>
           <div class="tbl-wrap" style="margin-top:10px"><table class="reg tight"><thead><tr><th>N</th><th class="num">State-steps</th><th class="num">Ratio</th><th class="num">Peak states</th><th class="num">Ratio</th></tr></thead><tbody id="swGrowTbl"></tbody></table></div>
-          <p class="legend">The rows at N = 42 to 46 are the program's runs, one modulus each.</p>
+          <p class="legend">The rows at N = 42 to 46 and 50 are the program's runs, one modulus each.</p>
         </div>
       </div>
     </div>
@@ -791,7 +806,7 @@ a.ref:hover .pg{color:var(--amber)}
         <h3>Each polygon once</h3>
         <p>A run in a strip of W rows counts a polygon of height h ≤ W once for each of its W − h + 1 vertical placements. With T<sub>W</sub> that strip's count at one area and length, the polygons of height exactly h number T<sub>h</sub> − 2 T<sub>h−1</sub> + T<sub>h−2</sub>.</p>
         <p>A quarter-turn swaps height and length L, so only h ≤ L is needed, counted twice when h &lt; L. Since h + L − 1 ≤ N, the strips stop at ⌈N/2⌉ rows.</p>
-        <span class="src"><a class="ref" href="../tex/a000104.pdf#page=6"><span class="tag">TEX</span>§3.1 Algorithms › The transfer matrix for F</a><a class="ref" href="https://github.com/charlesreid1/A000104/blob/main/rust/src/tm.rs" target="_blank" rel="noopener"><span class="tag">RUST</span>src/tm.rs · fixed_with()</a></span>
+        <span class="src"><a class="ref" href="../tex/a000104-v2.pdf#page=6"><span class="tag">TEX</span>§3.1 Algorithms › The transfer matrix for F</a><a class="ref" href="https://github.com/charlesreid1/A000104/blob/main/rust/src/tm.rs" target="_blank" rel="noopener"><span class="tag">RUST</span>src/tm.rs · fixed_with()</a></span>
       </article>
       <article class="pr">
         <h3>The difference stays exact under pruning</h3>
@@ -802,7 +817,7 @@ a.ref:hover .pg{color:var(--amber)}
         <p>A run to N truncates every count at area N, so it cannot later be extended to N + 1: each N chosen costs a full run, and a run gives every term up to N.</p>
       </article>
       <article class="pr">
-        <h3>The bench</h3>
+        <h3>The interactive panels</h3>
         <p class="on"><span class="tag">ON THE PANEL</span>Pick an area with the stepper, then click a cell of the lower map to see its second difference spelled out.</p>
       </article>
     </div>
@@ -823,18 +838,22 @@ a.ref:hover .pg{color:var(--amber)}
         <div class="well"><canvas id="stE" class="cv-heat" tabindex="0" aria-label="Exact-height counts; click a cell"></canvas></div>
         <p class="legend">Faint: h &gt; L, left to the quarter-turn. Cells with L &gt; h carry ×2.</p>
       </div>
-      <div class="g2">
-        <div class="mod" data-xref="picked">
-          <div class="lab"><span>The picked cell</span><span class="sub" id="stPickSub"></span></div>
-          <div class="eq ink" id="stPick"></div>
-          <div class="well" style="margin-top:10px"><canvas id="stPlace" class="cv-short" aria-label="Placements of a polygon of height h in strips"></canvas></div>
-        </div>
-        <div class="mod" data-xref="farea">
-          <div class="lab"><span>F at this area</span><span class="sub">Σ over h of e(h, h) + 2 Σ<sub>L&gt;h</sub> e(h, L)</span></div>
-          <div class="bigline"><span class="bigv" id="stF">0</span><span class="pill" id="stFLock">A006724</span></div>
-          <div class="theory" id="stFTh"></div>
-          <div class="tbl-wrap" style="margin-top:8px"><table class="reg tight"><thead><tr><th>h</th><th class="num">L = h</th><th class="num">2 × L &gt; h</th><th class="num">Sum</th></tr></thead><tbody id="stFTbl"></tbody></table></div>
-        </div>
+    </div>
+  </div>
+  <div class="specs" style="border-top:1px solid var(--hair)">
+    <div class="g2">
+      <div class="mod" data-xref="picked">
+        <div class="lab"><span>The picked cell</span><span class="sub" id="stPickSub"></span></div>
+        <div class="eq ink eqa" id="stPick"></div>
+        <p class="legend" id="stPickTxt"></p>
+        <div class="well" style="margin-top:10px"><canvas id="stPlace" class="cv-short" aria-label="Placements of a polygon of height h in strips"></canvas></div>
+        <p class="legend" id="stPlaceTxt"></p>
+      </div>
+      <div class="mod" data-xref="farea">
+        <div class="lab"><span>F at this area</span><span class="sub">Σ over h of e(h, h) + 2 Σ<sub>L&gt;h</sub> e(h, L)</span></div>
+        <div class="bigline"><span class="bigv" id="stF">0</span><span class="pill" id="stFLock">A006724</span></div>
+        <div class="theory" id="stFTh"></div>
+        <div class="tbl-wrap" style="margin-top:8px"><table class="reg tight"><thead><tr><th>h</th><th class="num">L = h</th><th class="num">2 × L &gt; h</th><th class="num">Sum</th></tr></thead><tbody id="stFTbl"></tbody></table></div>
       </div>
     </div>
   </div>
@@ -848,7 +867,7 @@ a.ref:hover .pg{color:var(--amber)}
       <article class="pr">
         <h3>Half a polygon is enough</h3>
         <p>A polygon with 180-degree symmetry is its left half plus the half-turned copy of that half. The sweep for F already carries every left half, since the copy is one possible completion, so R2 needs only a test on states the sweep already has, made where it reaches the center.</p>
-        <span class="src"><a class="ref" href="../tex/a000104.pdf#page=8"><span class="tag">TEX</span>§3.2 Algorithms › R2 from the same transfer matrix · Shirakawa (2025), Sect. 6.1 suggests this as future work</a></span>
+        <span class="src"><a class="ref" href="../tex/a000104-v2.pdf#page=7"><span class="tag">TEX</span>§3.2 Algorithms › R2 from the same transfer matrix · Shirakawa (2025), Sect. 6.1 suggests this as future work</a></span>
       </article>
       <article class="pr">
         <h3>The test</h3>
@@ -861,7 +880,7 @@ a.ref:hover .pg{color:var(--amber)}
         <p>The swept cells and their images overlap in the cells the cut splits, so the area is 2a − i (odd L) or 2a − 2i (even L).</p>
       </article>
       <article class="pr">
-        <h3>The bench</h3>
+        <h3>The interactive panels</h3>
         <p class="on"><span class="tag">ON THE PANEL</span>Pick a center and paint: each click places a cell and its half-turned image. Shift-click places one cell alone, to break the symmetry and watch the test reject it.</p>
       </article>
     </div>
@@ -907,13 +926,13 @@ a.ref:hover .pg{color:var(--amber)}
       <article class="pr">
         <h3>Add or exclude</h3>
         <p>Redelmeier's algorithm lists every connected set of cells that contains a start set, each once. It keeps a list of untried neighbors; each untried cell is either added, and its new neighbors join the list, or excluded for the rest of that branch.</p>
-        <span class="src"><a class="ref" href="../tex/a000104.pdf#page=9"><span class="tag">TEX</span>§3.3 Algorithms › The search for the symmetric counts · Redelmeier (1981)</a></span>
+        <span class="src"><a class="ref" href="../tex/a000104-v2.pdf#page=9"><span class="tag">TEX</span>§3.3 Algorithms › The search for the symmetric counts · Redelmeier (1981)</a></span>
       </article>
       <article class="pr">
         <h3>Orbits in place of cells</h3>
         <p>Run on the orbits of a symmetry g in place of single cells, from a forced core, the recursion lists the polyominoes that contain the core and are symmetric under g. An orbit adds 1, 2 or 4 cells, one at a time, to keep χ.</p>
         <p>Adding a cell changes χ by its corners not yet present plus its neighbors already present, minus 3. A set is counted when χ = 1.</p>
-        <span class="src"><a class="ref" href="../tex/a000104.pdf#page=12"><span class="tag">TEX</span>§4.3 The program › The search · cores after Mason (2022)</a></span>
+        <span class="src"><a class="ref" href="../tex/a000104-v2.pdf#page=9"><span class="tag">TEX</span>§3.3 Algorithms › The search for the symmetric counts · cores after Mason (2022)</a></span>
       </article>
       <article class="pr">
         <h3>Units</h3>
@@ -921,7 +940,7 @@ a.ref:hover .pg{color:var(--amber)}
         <span class="src"><a class="ref" href="https://github.com/charlesreid1/A000104/blob/main/rust/src/search.rs" target="_blank" rel="noopener"><span class="tag">RUST</span>src/search.rs</a></span>
       </article>
       <article class="pr">
-        <h3>The bench</h3>
+        <h3>The interactive panels</h3>
         <p class="on"><span class="tag">ON THE PANEL</span>Pick a job and n, then step or run. Ink: the set. Dashed: untried orbits. ×: excluded on this branch. <span style="color:var(--cyan)">Cyan</span>: the orbit just added, and the symmetry's center or axis.</p>
       </article>
     </div>
@@ -968,13 +987,13 @@ a.ref:hover .pg{color:var(--amber)}
     <div class="notes">
       <article class="pr">
         <h3>The counts are too big for one counter</h3>
-        <p>The sweep keeps its counts in 64-bit words. A word wraps around after 2⁶⁴ − 1, a 20-digit number, the way a car's odometer rolls over to 0. F(46) has 26 digits, so a single word cannot hold it.</p>
+        <p>The sweep keeps its counts in 64-bit words. A word wraps around after 2⁶⁴ − 1, a 20-digit number, the way a car's odometer rolls over to 0. F(50) has 28 digits, so a single word cannot hold it.</p>
       </article>
       <article class="pr">
         <h3>Two counters are enough</h3>
         <p>The program runs the sweep twice, with counters that wrap at two different points: once at 2⁶⁴, once at 2⁶¹ − 1. Each run on its own loses the top of the number. Together they pin it down, because only one number below the two wrap points multiplied together leaves both readings.</p>
         <p>The example on the right shows the same thing with counters that wrap at 100 and at 97.</p>
-        <span class="src"><a class="ref" href="../tex/a000104.pdf#page=10"><span class="tag">TEX</span>§3.4 Algorithms › Exact counts from residues</a><a class="ref" href="https://github.com/charlesreid1/A000104/blob/main/rust/src/ring.rs" target="_blank" rel="noopener"><span class="tag">RUST</span>src/ring.rs · crt()</a></span>
+        <span class="src"><a class="ref" href="../tex/a000104-v2.pdf#page=9"><span class="tag">TEX</span>§3.5 Algorithms › Exact counts from residues</a><a class="ref" href="https://github.com/charlesreid1/A000104/blob/main/rust/src/ring.rs" target="_blank" rel="noopener"><span class="tag">RUST</span>src/ring.rs · crt()</a></span>
       </article>
       <article class="pr">
         <h3>Smaller counters, more runs</h3>
@@ -1002,7 +1021,7 @@ a.ref:hover .pg{color:var(--amber)}
       <div class="mod" data-xref="real">
         <div class="lab"><span>The real counters · two runs of the sweep</span><span class="sub">wrap at 2⁶⁴ and at 2⁶¹ − 1</span></div>
         <div class="rowx">
-          <div class="stepper"><span class="tag">n</span><button id="rsNDn" aria-label="Smaller n">−</button><span class="val n" id="rsN">46</span><button id="rsNUp" aria-label="Larger n">+</button></div>
+          <div class="stepper"><span class="tag">n</span><button id="rsNDn" aria-label="Smaller n">−</button><span class="val n" id="rsN">50</span><button id="rsNUp" aria-label="Larger n">+</button></div>
           <div class="seg" id="rsWhich"><button aria-pressed="true" data-v="F">F(n)</button><button data-v="R2">R2(n)</button></div>
         </div>
         <div class="tbl-wrap" style="margin-top:12px"><table class="reg big"><tbody id="rs64"></tbody></table></div>
@@ -1025,22 +1044,22 @@ a.ref:hover .pg{color:var(--amber)}
       <article class="pr">
         <h3>Subgroup sums</h3>
         <p>Burnside's lemma holds for every subgroup of the symmetry group, and each subgroup's sum must be a multiple of its order. An error e in F or R2 escapes the full sum only when 8 divides e, and the subgroup sums narrow down which count is wrong.</p>
-        <span class="src"><a class="ref" href="../tex/a000104.pdf#page=14"><span class="tag">TEX</span>§5.3 Results › Checks</a></span>
+        <span class="src"><a class="ref" href="../tex/a000104-v2.pdf#page=13"><span class="tag">TEX</span>§5.3 Results › Checks</a></span>
       </article>
       <article class="pr">
         <h3>What the checks reach</h3>
         <p>Above n = 41 the checks that use none of the sweep's code reach F only modulo 8: R2 from the search checks the sweep's R2, and the Burnside sums catch an error in F only when 8 does not divide it.</p>
-        <span class="src"><a class="ref" href="../tex/a000104.pdf#page=14"><span class="tag">TEX</span>§5.3 Results › Checks</a></span>
+        <span class="src"><a class="ref" href="../tex/a000104-v2.pdf#page=13"><span class="tag">TEX</span>§5.3 Results › Checks</a></span>
       </article>
       <article class="pr">
-        <h3>The bench</h3>
+        <h3>The interactive panels</h3>
         <p class="on"><span class="tag">ON THE PANEL</span>Step n to see every check at that n, or run the whole computation here for small n.</p>
       </article>
     </div>
     <div class="specs">
       <div class="mod">
         <div class="rowx">
-          <div class="stepper"><span class="tag">n</span><button id="ckNDn" aria-label="Smaller n">−</button><span class="val n" id="ckN">46</span><button id="ckNUp" aria-label="Larger n">+</button></div>
+          <div class="stepper"><span class="tag">n</span><button id="ckNDn" aria-label="Smaller n">−</button><span class="val n" id="ckN">50</span><button id="ckNUp" aria-label="Larger n">+</button></div>
         </div>
       </div>
       <div class="mod" data-xref="ann">
@@ -1059,7 +1078,7 @@ a.ref:hover .pg{color:var(--amber)}
         <div class="key-list">
           <div class="kh">The lamps in the Checks column · cyan when the check holds, dark when there is no data to check against</div>
           <div><b>B</b>A000104(n) equals its OEIS b-file</div>
-          <div><b>J</b>F equals the A006724 b-file</div>
+          <div><b>F</b>F equals the A006724 b-file</div>
           <div><b>R</b>R2 from the sweep equals R2 from the search</div>
           <div><b>X</b>all five counts and A000104(n) equal a brute force over every fixed polyomino, for n ≤ 10</div>
         </div>
@@ -1083,7 +1102,7 @@ a.ref:hover .pg{color:var(--amber)}
 
 <footer class="foot">
   <span>Keys <kbd>1</kbd>–<kbd>9</kbd> bays</span>
-  <span>Charles (Chaz) Reid · A000104 · <a href="https://github.com/charlesreid1/A000104">github.com/charlesreid1/A104</a></span>
+  <span>Charles (Chaz) Reid · A000104 · <a href="https://github.com/charlesreid1/A000104">github.com/charlesreid1/A000104</a></span>
 </footer>
 
 </div>
@@ -1538,7 +1557,7 @@ if (typeof window === 'undefined' && typeof onmessage !== 'undefined'){
 }
 </script>
 <script>
-const COMP = [["0", "0", "0", "0", "0", "0", "1"], ["1", "1", "1", "1", "1", "1", "1"], ["2", "2", "2", "0", "2", "0", "1"], ["3", "6", "2", "0", "2", "2", "2"], ["4", "19", "7", "1", "5", "1", "5"], ["5", "63", "7", "1", "7", "5", "12"], ["6", "216", "24", "0", "16", "4", "35"], ["7", "756", "24", "0", "24", "14", "107"], ["8", "2684", "84", "2", "54", "12", "363"], ["9", "9638", "86", "2", "84", "44", "1248"], ["10", "34930", "302", "0", "186", "38", "4460"], ["11", "127560", "312", "0", "296", "144", "16094"], ["12", "468837", "1101", "5", "649", "125", "58937"], ["13", "1732702", "1146", "6", "1054", "484", "217117"], ["14", "6434322", "4050", "0", "2296", "418", "805475"], ["15", "23993874", "4246", "0", "3784", "1664", "3001127"], ["16", "89805691", "15023", "15", "8209", "1431", "11230003"], ["17", "337237337", "15845", "17", "13687", "5821", "42161529"], ["18", "1270123530", "56126", "0", "29612", "4984", "158781106"], ["19", "4796310672", "59484", "0", "49842", "20652", "599563893"], ["20", "18155586993", "210913", "45", "107643", "17607", "2269506062"], ["21", "68874803609", "224421", "53", "182583", "74101", "8609442688"], ["22", "261803388854", "796470", "0", "393892", "62938", "32725637373"], ["23", "996971935098", "850266", "0", "672374", "268360", "124621833354"], ["24", "3802944302442", "3020186", "144", "1449612", "227202", "475368834568"], ["25", "14528816598358", "3233042", "172", "2487682", "979454", "1816103345752"], ["26", "55585800967658", "11492950", "0", "5361566", "826942", "6948228104703"], ["27", "212949334034600", "12331532", "0", "9242536", "3598354", "26618671505989"], ["28", "816822217132804", "43868180", "480", "19917474", "3030766", "102102788362303"], ["29", "3136762752545213", "47162437", "573", "34467471", "13294339", "392095361904052"], ["30", "12058858335360206", "167886010", "0", "74278104", "11173972", "1507357334268796"], ["31", "46405735929935474", "180802550", "0", "128969240", "49356356", "5800717058423652"], ["32", "178752169549746269", "643997317", "1637", "277963703", "41408283", "22344021354061354"], ["33", "689161111033801080", "694579172", "1960", "484038598", "184020180", "86145139133062716"], ["34", "2659240868309971570", "2475372518", "0", "1043425232", "154136268", "332405109147558386"], ["35", "10269318260428629674", "2673296650", "0", "1821665114", "688674280", "1283664783515325639"], ["36", "39687503569859369443", "9532033779", "5687", "3927794255", "576003943", "4960937948549876374"], ["37", "153488864908550236363", "10306131143", "6839", "6872982199", "2585862413", "19186108117221758801"], ["38", "594011587420226879158", "36765122458", "0", "14823033338", "2160001682", "74251448436369758957"], ["39", "2300345838908310537296", "39791909408", "0", "25990629612", "9738373808", "287543229877445056693"], ["40", "8913696266990663512620", "142010752728", "20060", "56069729952", "8125074778", "1114212033407632989366"], ["41", "34560203892113934050327", "153844599679", "24183", "98492082007", "36772795271", "4320025486567288556616"], ["42", "134071571821918373469990", "549263328294", "0", "212538461660", "30648351550", "16758946477869251303088"], ["43", "520388903635712449766902", "595530895538", "0", "373961038792", "139192096704", "65048612954666785866679"], ["44", "2020877515256041449179842", "2126972080014", "71610", "807215423974", "115897874756", "252609689407501831000067"], ["45", "7851687066931459562295813", "2307884663989", "86479", "1422419327665", "528024622399", "981460883367208541879111"], ["46", "30520243966617831715685344", "8245543032236", "0", "3071271433752", "439269500138", "3815030495829137292573170"]];
+const COMP = [["0", "0", "0", "0", "0", "0", "1"], ["1", "1", "1", "1", "1", "1", "1"], ["2", "2", "2", "0", "2", "0", "1"], ["3", "6", "2", "0", "2", "2", "2"], ["4", "19", "7", "1", "5", "1", "5"], ["5", "63", "7", "1", "7", "5", "12"], ["6", "216", "24", "0", "16", "4", "35"], ["7", "756", "24", "0", "24", "14", "107"], ["8", "2684", "84", "2", "54", "12", "363"], ["9", "9638", "86", "2", "84", "44", "1248"], ["10", "34930", "302", "0", "186", "38", "4460"], ["11", "127560", "312", "0", "296", "144", "16094"], ["12", "468837", "1101", "5", "649", "125", "58937"], ["13", "1732702", "1146", "6", "1054", "484", "217117"], ["14", "6434322", "4050", "0", "2296", "418", "805475"], ["15", "23993874", "4246", "0", "3784", "1664", "3001127"], ["16", "89805691", "15023", "15", "8209", "1431", "11230003"], ["17", "337237337", "15845", "17", "13687", "5821", "42161529"], ["18", "1270123530", "56126", "0", "29612", "4984", "158781106"], ["19", "4796310672", "59484", "0", "49842", "20652", "599563893"], ["20", "18155586993", "210913", "45", "107643", "17607", "2269506062"], ["21", "68874803609", "224421", "53", "182583", "74101", "8609442688"], ["22", "261803388854", "796470", "0", "393892", "62938", "32725637373"], ["23", "996971935098", "850266", "0", "672374", "268360", "124621833354"], ["24", "3802944302442", "3020186", "144", "1449612", "227202", "475368834568"], ["25", "14528816598358", "3233042", "172", "2487682", "979454", "1816103345752"], ["26", "55585800967658", "11492950", "0", "5361566", "826942", "6948228104703"], ["27", "212949334034600", "12331532", "0", "9242536", "3598354", "26618671505989"], ["28", "816822217132804", "43868180", "480", "19917474", "3030766", "102102788362303"], ["29", "3136762752545213", "47162437", "573", "34467471", "13294339", "392095361904052"], ["30", "12058858335360206", "167886010", "0", "74278104", "11173972", "1507357334268796"], ["31", "46405735929935474", "180802550", "0", "128969240", "49356356", "5800717058423652"], ["32", "178752169549746269", "643997317", "1637", "277963703", "41408283", "22344021354061354"], ["33", "689161111033801080", "694579172", "1960", "484038598", "184020180", "86145139133062716"], ["34", "2659240868309971570", "2475372518", "0", "1043425232", "154136268", "332405109147558386"], ["35", "10269318260428629674", "2673296650", "0", "1821665114", "688674280", "1283664783515325639"], ["36", "39687503569859369443", "9532033779", "5687", "3927794255", "576003943", "4960937948549876374"], ["37", "153488864908550236363", "10306131143", "6839", "6872982199", "2585862413", "19186108117221758801"], ["38", "594011587420226879158", "36765122458", "0", "14823033338", "2160001682", "74251448436369758957"], ["39", "2300345838908310537296", "39791909408", "0", "25990629612", "9738373808", "287543229877445056693"], ["40", "8913696266990663512620", "142010752728", "20060", "56069729952", "8125074778", "1114212033407632989366"], ["41", "34560203892113934050327", "153844599679", "24183", "98492082007", "36772795271", "4320025486567288556616"], ["42", "134071571821918373469990", "549263328294", "0", "212538461660", "30648351550", "16758946477869251303088"], ["43", "520388903635712449766902", "595530895538", "0", "373961038792", "139192096704", "65048612954666785866679"], ["44", "2020877515256041449179842", "2126972080014", "71610", "807215423974", "115897874756", "252609689407501831000067"], ["45", "7851687066931459562295813", "2307884663989", "86479", "1422419327665", "528024622399", "981460883367208541879111"], ["46", "30520243966617831715685344", "8245543032236", "0", "3071271433752", "439269500138", "3815030495829137292573170"], ["47", "118687945755967524784353274", "8953043859442", "0", "5419358520644", "2007067794378", "14835993219498916335105345"], ["48", "461754250238336717240413661", "31997290130961", "258027", "11704833098695", "1668345691319", "57719281279799432611080088"], ["49", "1797187645497240387852726617", "34764668495465", "312179", "20679297712833", "7643025620359", "224648455687166474646064103"], ["50", "6997568817271558767718794004", "124282093609496", "0", "44676417548264", "6348394231538", "874696102158973137429495388"]];
 const BFILES = {"b000104": {"0": "1", "1": "1", "2": "1", "3": "2", "4": "5", "5": "12", "6": "35", "7": "107", "8": "363", "9": "1248", "10": "4460", "11": "16094", "12": "58937", "13": "217117", "14": "805475", "15": "3001127", "16": "11230003", "17": "42161529", "18": "158781106", "19": "599563893", "20": "2269506062", "21": "8609442688", "22": "32725637373", "23": "124621833354", "24": "475368834568", "25": "1816103345752", "26": "6948228104703", "27": "26618671505989", "28": "102102788362303", "29": "392095361904052", "30": "1507357334268796", "31": "5800717058423652", "32": "22344021354061354", "33": "86145139133062716", "34": "332405109147558386", "35": "1283664783515325639", "36": "4960937948549876374", "37": "19186108117221758801", "38": "74251448436369758957", "39": "287543229877445056693", "40": "1114212033407632989366"}, "b006724": {"1": "1", "2": "2", "3": "6", "4": "19", "5": "63", "6": "216", "7": "756", "8": "2684", "9": "9638", "10": "34930", "11": "127560", "12": "468837", "13": "1732702", "14": "6434322", "15": "23993874", "16": "89805691", "17": "337237337", "18": "1270123530", "19": "4796310672", "20": "18155586993", "21": "68874803609", "22": "261803388854", "23": "996971935098", "24": "3802944302442", "25": "14528816598358", "26": "55585800967658", "27": "212949334034600", "28": "816822217132804", "29": "3136762752545213", "30": "12058858335360206", "31": "46405735929935474", "32": "178752169549746269", "33": "689161111033801080", "34": "2659240868309971570", "35": "10269318260428629674", "36": "39687503569859369443", "37": "153488864908550236363", "38": "594011587420226879158", "39": "2300345838908310537296", "40": "8913696266990663512620", "41": "34560203892113934050327", "42": "134071571821918373415776"}, "b056879": {"1": "0", "2": "0", "3": "0", "4": "1", "5": "2", "6": "6", "7": "9", "8": "23", "9": "37", "10": "87", "11": "138", "12": "313", "13": "510", "14": "1130", "15": "1859", "16": "4070", "17": "6786", "18": "14750", "19": "24811", "20": "53715", "21": "91096", "22": "196769", "23": "335815", "24": "724470", "25": "1243175", "26": "2680212", "27": "4619999", "28": "9957652", "29": "17231447", "30": "37137177", "31": "64480255", "32": "138978282", "33": "242011375", "34": "521706359", "35": "910817416", "36": "1963885190", "37": "3436463468", "38": "7411495499", "39": "12995261895", "40": "28034824487"}, "b056880": {"1": "0", "2": "1", "3": "1", "4": "1", "5": "1", "6": "2", "7": "3", "8": "4", "9": "4", "10": "6", "11": "10", "12": "11", "13": "16", "14": "18", "15": "33", "16": "34", "17": "56", "18": "56", "19": "110", "20": "106", "21": "193", "22": "177", "23": "372", "24": "335", "25": "662", "26": "571", "27": "1269", "28": "1084", "29": "2282", "30": "1875", "31": "4365", "32": "3568", "33": "7914", "34": "6257", "35": "15141", "36": "11935", "37": "27615", "38": "21170", "39": "52911", "40": "40486", "41": "96980", "42": "72490", "43": "186144", "44": "138981", "45": "342638", "46": "250814"}, "b056881": {"1": "0", "2": "0", "3": "1", "4": "0", "5": "2", "6": "2", "7": "6", "8": "5", "9": "21", "10": "18", "11": "70", "12": "61", "13": "239", "14": "206", "15": "828", "16": "711", "17": "2903", "18": "2485", "19": "10314", "20": "8791", "21": "37031", "22": "31451", "23": "134147", "24": "113566", "25": "489672", "26": "413419", "27": "1799084", "28": "1515282", "29": "6647009", "30": "5586834", "31": "24677902", "32": "20703840", "33": "92009606", "34": "77067674", "35": "344336294", "36": "288001040", "37": "1292929699", "38": "1079999410", "39": "4869184237", "40": "4062534430"}, "b056882": {"1": "0", "2": "0", "3": "0", "4": "0", "5": "0", "6": "0", "7": "1", "8": "1", "9": "0", "10": "1", "11": "2", "12": "1", "13": "2", "14": "3", "15": "4", "16": "4", "17": "6", "18": "7", "19": "12", "20": "12", "21": "17", "22": "18", "23": "33", "24": "34", "25": "51", "26": "52", "27": "93", "28": "100", "29": "154", "30": "152", "31": "276", "32": "300", "33": "474", "34": "460", "35": "846", "36": "929", "37": "1491", "38": "1431", "39": "2667", "40": "2956"}, "b056883": {"1": "0", "2": "0", "3": "0", "4": "1", "5": "1", "6": "5", "7": "4", "8": "18", "9": "19", "10": "72", "11": "72", "12": "268", "13": "276", "14": "1002", "15": "1043", "16": "3733", "17": "3926", "18": "14000", "19": "14810", "20": "52658", "21": "55987", "22": "199020", "23": "212364", "24": "754826", "25": "807861", "26": "2872926", "27": "3082202", "28": "10966333", "29": "11789248", "30": "41970489", "31": "45198317", "32": "160996986", "33": "173640109", "34": "618839771", "35": "668316169", "36": "2383000591", "37": "2576516523", "38": "9191269314", "39": "9947949563", "40": "35502661446"}, "b357647": {"1": "0", "2": "0", "3": "0", "4": "0", "5": "0", "6": "0", "7": "0", "8": "1", "9": "0", "10": "0", "11": "0", "12": "2", "13": "2", "14": "0", "15": "0", "16": "7", "17": "7", "18": "0", "19": "0", "20": "22", "21": "24", "22": "0", "23": "0", "24": "71", "25": "82", "26": "0", "27": "0", "28": "239", "29": "280", "30": "0", "31": "0", "32": "817", "33": "970", "34": "0", "35": "0", "36": "2841", "37": "3403", "38": "0", "39": "0", "40": "10027", "41": "12064", "42": "0", "43": "0", "44": "35800", "45": "43193", "46": "0"}, "b357648": {"1": "1", "2": "0", "3": "0", "4": "1", "5": "1", "6": "0", "7": "0", "8": "0", "9": "2", "10": "0", "11": "0", "12": "1", "13": "2", "14": "0", "15": "0", "16": "1", "17": "3", "18": "0", "19": "0", "20": "1", "21": "5", "22": "0", "23": "0", "24": "2", "25": "8", "26": "0", "27": "0", "28": "2", "29": "13", "30": "0", "31": "0", "32": "3", "33": "20", "34": "0", "35": "0", "36": "5", "37": "33", "38": "0", "39": "0", "40": "6", "41": "55", "42": "0", "43": "0", "44": "10", "45": "93", "46": "0"}};
 </script>
 <script>
@@ -1620,6 +1639,9 @@ function inline(cmd, a){
 const MAPS = [(x, y) => [x, y], (x, y) => [-y, x], (x, y) => [-x, -y], (x, y) => [y, -x],
   (x, y) => [-x, y], (x, y) => [x, -y], (x, y) => [y, x], (x, y) => [-y, -x]];
 const MAPNAMES = ['IDENTITY', 'ROT 90', 'ROT 180', 'ROT 270', 'MIRROR V', 'MIRROR H', 'DIAG /', 'DIAG \\'];
+// the eight symmetries in the order of their terms in F + R2 + 2R4 + 2M + 2D: [index in MAPS, name, term]
+const SYMROWS = [[0, 'No move', 'F'], [2, 'Turn 180°', 'R2'], [1, 'Turn 90°', 'R4'], [3, 'Turn 270°', 'R4'],
+  [4, 'Vertical mirror', 'M'], [5, 'Horizontal mirror', 'M'], [6, 'Diagonal mirror /', 'D'], [7, 'Diagonal mirror \\', 'D']];
 const ck = (x, y) => x + ',' + y;
 function normKey(cells){
   let mx = Infinity, my = Infinity;
@@ -1821,8 +1843,8 @@ function drawStrip(cv, o){
 }
 
 /* ================= BAY 01 PIPELINE ================= */
-const P1 = {n: 46};
-const SWEEPWORK = {42: [104.9e9, 122.8e6], 43: [239.6e9, 246.9e6], 44: [288.7e9, 307.0e6], 45: [656.5e9, 617.9e6], 46: [791.4e9, 768.2e6]};
+const P1 = {n: 50};
+const SWEEPWORK = {42: [104.9e9, 122.8e6], 43: [239.6e9, 246.9e6], 44: [288.7e9, 307.0e6], 45: [656.5e9, 617.9e6], 46: [791.4e9, 768.2e6], 50: [5895.6e9, 4818.6e6]};
 const XS = [20, 170, 320, 470, 620, 770, 920], BW = 136, BH = 64, LA = 34, LB = 164, LC = 296;
 const NODES = [
   {id: 'strips', x: XS[0], y: LA, t: 'STRIPS', bay: 'strips'},
@@ -1888,7 +1910,7 @@ function drawPipeline(){
   $('pnKv').innerHTML = tr('F', 'all fixed hole-free n-ominoes, by the sweep', fmtB(r[1])) + tr('R2', 'half-turn symmetric, by the sweep and the search', fmtB(r[2]))
     + tr('2 R4', 'quarter-turn symmetric, by the search', fmtB(2n*r[3])) + tr('2 M', 'vertical-mirror symmetric, by the search', fmtB(2n*r[4]))
     + tr('2 D', 'diagonal-mirror symmetric, by the search', fmtB(2n*r[5])) + tr('Σ', 'the sum, 8 A000104(n)', fmtB(sum), ok ? 'cy' : 'rd');
-  $('pnSrc').textContent = n > 40 ? 'n > 40 · new terms · data/components-46.txt' : 'data/components-46.txt · matches the A000104 b-file';
+  $('pnSrc').textContent = n > 40 ? 'n > 40 · new terms · data/components-50.txt' : 'data/components-50.txt · matches the A000104 b-file';
   const H = Math.ceil(n/2), two = n > 31;
   const set = (id, v, sub) => { $('mv-' + id).textContent = v; $('ms-' + id).textContent = sub || ''; };
   set('strips', H + ' strips', 'W = 1 … ' + H);
@@ -1909,7 +1931,7 @@ function drawPipeline(){
   set('checks', '7 sums', 'subgroups');
   $('mv-sum').textContent = 'A000104(' + n + ') = ' + short(sum) + ' / 8 = ' + short(r[6]);
 }
-stepper('pnDn', 'pnUp', () => P1.n, v => { P1.n = v; drawPipeline(); }, () => 1, () => 46);
+stepper('pnDn', 'pnUp', () => P1.n, v => { P1.n = v; drawPipeline(); }, () => 1, () => 50);
 
 /* ================= BAY 02 SYMMETRY ================= */
 const SY = {G: 12, cells: new Set(), paint: null};
@@ -1995,14 +2017,19 @@ function drawSymmetry(){
   const holeTxt = !A.n ? '·' : A.holes ? '<span style="color:var(--red)">' + A.holes + '</span>' : '0';
   $('symKv').innerHTML = kvHtml([['Cells', A.n], ['V corners', A.V], ['E edges', A.E], ['χ = V − E + F', A.chi], ['Holes', holeTxt], ['Pinches', A.pinches.length ? '<span style="color:var(--red)">' + A.pinches.length + '</span>' : 0]]);
   const f = A.fixed.map(x => x ? 1 : 0);
+  $('symTblWrap').hidden = !(A.n && A.holeFree); $('symTbl').innerHTML = ''; $('symSumTxt').textContent = '';
   if (!A.n){ $('symBurn').innerHTML = 'Draw a polyomino.'; $('symOrbit').textContent = ''; }
-  else if (!A.connected){ $('symBurn').textContent = 'Not counted: its cells are not connected.'; $('symOrbit').textContent = ''; }
-  else if (A.holes){ $('symBurn').textContent = 'Not counted: it has ' + (A.holes > 1 ? A.holes + ' holes' : 'a hole') + ', so its boundary is more than one polygon.'; $('symOrbit').textContent = 'A pinch (red dot) or an enclosed empty cell (red) means a hole.'; }
+  else if (!A.connected){ $('symBurn').textContent = 'Not counted: the drawn cells are not connected.'; $('symOrbit').textContent = ''; }
+  else if (A.holes){ $('symBurn').textContent = 'Not counted: the drawn polyomino has ' + (A.holes > 1 ? A.holes + ' holes' : 'a hole') + ', so its boundary is more than one polygon.'; $('symOrbit').textContent = 'A pinch (red dot) or an enclosed empty cell (red) means a hole.'; }
   else {
-    $('symBurn').innerHTML = 'F <b>1</b> + R2 <b>' + f[2] + '</b> + R4 <b>' + f[1] + ' + ' + f[3] + '</b> + M <b>' + f[4] + ' + ' + f[5] + '</b> + D <b>' + f[6] + ' + ' + f[7] + '</b> = <b>' + A.s + '</b>';
-    $('symOrbit').innerHTML = 'Fixed by ' + A.s + ' of the 8 symmetries, so its free class has 8 / ' + A.s + ' = ' + (8 / A.s) + ' fixed ' + (8/A.s > 1 ? 'copies' : 'copy') + ', and together they add ' + (8 / A.s) + ' × ' + A.s + ' = 8 to the sum 8 A000104(n): one free polyomino. <span class="c">Cyan</span> on the grid: its center, axes and forced core.';
+    const k = 8 / A.s;
+    $('symBurn').innerHTML = '8 A000104(n) = F + R2 + 2R4 + 2M + 2D';
+    $('symSumTxt').textContent = 'The Burnside sum has one term for each of the eight symmetries of the square. A symmetry\'s term counts the fixed polyominoes that the symmetry gives back up to a shift, so the drawn polyomino adds 1 to each term marked yes, ' + A.s + ' in all. The two quarter-turns have equal terms, as do the two axis mirrors and the two diagonal mirrors, hence 2R4, 2M and 2D.';
+    $('symTbl').innerHTML = SYMROWS.map(([i, name, term]) => '<tr><td class="no">' + name + '</td><td class="num">' + term + '</td><td class="' + (f[i] ? 'cy' : '') + '">' + lamp(f[i]) + ' ' + (f[i] ? 'yes' : 'no') + '</td></tr>').join('')
+      + '<tr><td class="no">All eight</td><td></td><td class="cy">' + A.s + ' of 8</td></tr>';
+    $('symOrbit').innerHTML = 'The drawn polyomino is given back by ' + A.s + ' of the 8 symmetries, so its eight images in the Eight images panel are ' + k + ' different fixed ' + (k > 1 ? 'polyominoes' : 'polyomino') + (A.s > 1 ? ', each appearing ' + A.s + ' times' : '') + '. All ' + k + ' belong to one free polyomino. Each is given back by ' + A.s + ' of the symmetries, so together the ' + k + ' add ' + k + ' × ' + A.s + ' = 8 to the sum, and dividing by 8 counts that free polyomino once. <span class="c">Cyan</span> on the drawing grid: the centers and axes of the symmetries that give back the drawn polyomino, and its forced core, the cells every polyomino with those symmetries must contain.';
   }
-  $('symStamp').textContent = 'BENCH · n = ' + A.n + ' · χ = ' + A.chi + ' · ' + (!A.n ? 'EMPTY' : A.holeFree ? 'HOLE-FREE · ONE POLYGON' : !A.connected ? 'NOT CONNECTED' : 'HOLE') + (A.n && A.holeFree ? ' · GROUP ORDER ' + A.s : '');
+  $('symStamp').textContent = 'DRAWN POLYOMINO · n = ' + A.n + ' · χ = ' + A.chi + ' · ' + (!A.n ? 'EMPTY' : A.holeFree ? 'HOLE-FREE · ONE POLYGON' : !A.connected ? 'NOT CONNECTED' : 'HOLE') + (A.n && A.holeFree ? ' · GROUP ORDER ' + A.s : '');
 }
 (function(){
   const cv = $('symCv');
@@ -2260,7 +2287,7 @@ $('swCv').addEventListener('pointerdown', e => {
   SW.pick = i; drawSweep(); swRun(true);
 });
 function swMovePick(dir){ if (!SW.res) return; SW.pick = clamp(SW.pick + dir, 0, SW.res.trace.length - 1); drawSweep(); swRun(true); }
-const GROWTH_RUNS = [[42, 104.9e9, 122.8e6], [43, 239.6e9, 246.9e6], [44, 288.7e9, 307.0e6], [45, 656.5e9, 617.9e6], [46, 791.4e9, 768.2e6]];
+const GROWTH_RUNS = [[42, 104.9e9, 122.8e6], [43, 239.6e9, 246.9e6], [44, 288.7e9, 307.0e6], [45, 656.5e9, 617.9e6], [46, 791.4e9, 768.2e6], [50, 5895.6e9, 4818.6e6]];
 $('swGrowRun').addEventListener('click', () => {
   $('swGrowStamp').innerHTML = '<span class="busy">measuring …</span>';
   const merge = SW.merge, prune = SW.prune;
@@ -2270,25 +2297,25 @@ function drawGrowth(){
   const cv = $('swGrowCv'), {w, h, d, g} = fit(cv); g.clearRect(0, 0, w, h);
   const pts = (SW.growth || []).map(p => [p.n, p.steps]);
   const runs = GROWTH_RUNS.map(r => [r[0], r[1]]);
-  const ml = 40*d, mr = 10*d, mt = 10*d, mb = 20*d, n0 = 6, n1 = 47, l0 = 3, l1 = 12;
+  const ml = 40*d, mr = 10*d, mt = 10*d, mb = 20*d, n0 = 6, n1 = 51, l0 = 3, l1 = 13;
   const X = n => ml + (n - n0) / (n1 - n0)*(w - ml - mr), Y = v => h - mb - (Math.log10(v) - l0) / (l1 - l0)*(h - mt - mb);
   g.strokeStyle = C.hair; g.lineWidth = d; g.font = (10*d) + 'px ' + MONO; g.fillStyle = C.faint; g.textAlign = 'right'; g.textBaseline = 'middle';
   for (let e = l0; e <= l1; e += 3){ g.beginPath(); g.moveTo(ml, Y(10**e)); g.lineTo(w - mr, Y(10**e)); g.stroke(); g.fillText('1e' + e, ml - 5*d, Y(10**e)); }
   g.textAlign = 'center'; g.textBaseline = 'top';
-  for (const n of [10, 20, 30, 40, 46]) g.fillText(String(n), X(n), h - mb + 5*d);
+  for (const n of [10, 20, 30, 40, 50]) g.fillText(String(n), X(n), h - mb + 5*d);
   let fitTxt = '';
   if (pts.length >= 4){
     let sx = 0, sy = 0, sxx = 0, sxy = 0; const k = pts.length;
     for (const [n, v] of pts){ const y = Math.log10(v); sx += n; sy += y; sxx += n*n; sxy += n*y; }
     const b = (k*sxy - sx*sy) / (k*sxx - sx*sx), a = (sy - b*sx) / k;
-    g.strokeStyle = C.cyA(.75); g.setLineDash([5*d, 4*d]); g.beginPath(); g.moveTo(X(pts[0][0]), Y(10**(a + b*pts[0][0]))); g.lineTo(X(46), Y(10**(a + b*46))); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = C.cyA(.75); g.setLineDash([5*d, 4*d]); g.beginPath(); g.moveTo(X(pts[0][0]), Y(10**(a + b*pts[0][0]))); g.lineTo(X(50), Y(10**(a + b*50))); g.stroke(); g.setLineDash([]);
     fitTxt = 'fit g = ' + (10**b).toFixed(3) + ' a term';
-    g.fillStyle = C.cyan; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(fitTxt + ' (N = 8 to ' + pts[k - 1][0] + ', here), extended to 46', ml + 6*d, mt);
+    g.fillStyle = C.cyan; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(fitTxt + ' (N = 8 to ' + pts[k - 1][0] + ', here), extended to 50', ml + 6*d, mt);
   }
   g.fillStyle = C.ink;
   for (const [n, v] of pts){ g.beginPath(); g.arc(X(n), Y(v), 2.6*d, 0, Math.PI*2); g.fill(); }
   for (const [n, v] of runs){ g.strokeStyle = C.ink; g.lineWidth = 1.5*d; g.beginPath(); g.arc(X(n), Y(v), 3.4*d, 0, Math.PI*2); g.stroke(); }
-  g.fillStyle = C.dim; g.textAlign = 'right'; g.textBaseline = 'bottom'; g.fillText('rings: the program\'s runs at N = 42 to 46', w - mr, h - mb - 4*d);
+  g.fillStyle = C.dim; g.textAlign = 'right'; g.textBaseline = 'bottom'; g.fillText('rings: the program\'s runs at N = 42 to 46 and 50', w - mr, h - mb - 4*d);
   const rows = [];
   const all = (SW.growth || []).map(p => [p.n, p.steps, p.peak]).concat(GROWTH_RUNS);
   for (let i = 0; i < all.length; i++){
@@ -2342,8 +2369,14 @@ function drawStrips(){
   const {h, L} = ST.pick, T = (W) => W <= 0 ? 0 : r.closures[W - 1][a][L];
   const e = L < h ? null : r.exact[h][a][L];
   $('stPickSub').textContent = 'h = ' + h + ' · L = ' + L + ' · area ' + a;
-  $('stPick').innerHTML = L < h ? 'h > L: these polygons are the quarter-turns of ones with h < L, counted there twice.'
-    : 'e(' + h + ', ' + L + ') = T<sub>' + h + '</sub> − 2 T<sub>' + (h - 1) + '</sub> + T<sub>' + (h - 2) + '</sub> = ' + fmt(T(h)) + ' − 2 × ' + fmt(T(h - 1)) + ' + ' + fmt(T(h - 2)) + ' = <b>' + fmt(e) + '</b>' + (L > h ? ', counted × 2' : '');
+  const eqLine = (lhs, rhs) => '<span>' + lhs + '</span><span>=</span><span>' + rhs + '</span>';
+  $('stPick').innerHTML = L < h ? '<span class="w">Not counted here: height ' + h + ' is more than length ' + L + '.</span>'
+    : eqLine('e(' + h + ', ' + L + ')', 'T<sub>' + h + '</sub> − 2 T<sub>' + (h - 1) + '</sub> + T<sub>' + (h - 2) + '</sub>')
+      + eqLine('', fmt(T(h)) + ' − 2 × ' + fmt(T(h - 1)) + ' + ' + fmt(T(h - 2))) + eqLine('', '<b>' + fmt(e) + '</b>');
+  $('stPickTxt').innerHTML = L < h
+    ? 'These polygons are the quarter-turns of the polygons of height ' + L + ' and length ' + h + ', and F counts them there, twice.'
+    : 'e(' + h + ', ' + L + ') is the number of polygons of area ' + a + ' with height exactly ' + h + ' and length ' + L + '. T<sub>W</sub> is the number of area ' + a + ' and length ' + L + ' that the strip of W rows counts, once for each way a polygon fits in it from bottom to top, and T<sub>W</sub> is 0 for W ≤ 0.'
+      + (L > h ? ' Length ' + L + ' is more than height ' + h + ', so F counts these ' + fmt(e) + ' twice: as they are, and turned a quarter-turn to height ' + L + ' and length ' + h + '.' : ' Height and length are equal, so a quarter-turn gives polygons of the same height and length, and F counts these once.');
   drawPlacements(h);
   let F = 0; const rows = [];
   for (let hh = 1; hh <= H; hh++){
@@ -2380,7 +2413,7 @@ function drawPlacements(hh){
     }
     x += 30*d;
   }
-  g.fillStyle = C.dim; g.textAlign = 'right'; g.fillText('height ' + hh + ': W − h + 1 placements', w - 10*d, h - 16*d);
+  $('stPlaceTxt').textContent = 'A polygon of height ' + hh + ' fits in the strips of ' + Ws.join(', ').replace(/, (\d+)$/, ' and $1') + ' rows in ' + Ws.map(W => W - hh + 1).join(', ').replace(/, (\d+)$/, ' and $1') + ' ways: W − h + 1 in the strip of W rows.';
 }
 
 /* ================= BAY 06 HALF-TURN ================= */
@@ -2620,14 +2653,14 @@ function srAll(){
     $('srAllTbl').innerHTML = out.jobs.map((j, i) => '<tr><td class="no">' + jobs[i].name + '</td><td class="num">' + (j.mult > 1 ? '× ' + j.mult : '') + '</td><td class="num">' + fmt(j.counts[N]) + '</td><td class="num">' + fmt(j.nodes) + '</td><td><span style="display:inline-block;height:8px;width:' + (160*j.nodes/tot).toFixed(1) + 'px;background:var(--ink);opacity:.6;vertical-align:1px"></span> <span class="mono dim">' + (100*j.nodes/tot).toFixed(1) + '%</span></td></tr>').join('');
     const r = COMPB[N], m = k => BigInt(out.tot[k][N]);
     const r2share = out.jobs.slice(0, 3).reduce((t, j) => t + j.nodes, 0) / tot;
-    $('srAllLamps').innerHTML = [['R2', 2], ['R4', 3], ['M', 4], ['D', 5]].map(([k, i]) => '<span>' + lamp(m(k) === r[i]) + k + '(' + N + ') = ' + fmtB(m(k)) + '</span>').join('') + '<span class="hint">against data/components-46.txt · R2\'s three jobs: ' + (100*r2share).toFixed(0) + '% of the nodes</span>';
+    $('srAllLamps').innerHTML = [['R2', 2], ['R4', 3], ['M', 4], ['D', 5]].map(([k, i]) => '<span>' + lamp(m(k) === r[i]) + k + '(' + N + ') = ' + fmtB(m(k)) + '</span>').join('') + '<span class="hint">against data/components-50.txt · R2\'s three jobs: ' + (100*r2share).toFixed(0) + '% of the nodes</span>';
     $('srAllStamp').textContent = fmt(tot) + ' nodes in ' + ms + ' ms';
   });
 }
 stepper('srAllDn', 'srAllUp', () => SR.allN, v => { SR.allN = v; srAll(); }, () => 4, () => 24);
 
 /* ================= BAY 08 RESIDUES ================= */
-const RS = {n: 46, which: 'F'};
+const RS = {n: 50, which: 'F'};
 const TOY = {x: 1234};
 const P61 = (1n << 61n) - 1n, M64 = 1n << 64n;
 const MOD16 = [65536n, 65521n, 65519n, 65497n, 65479n, 65449n, 65447n, 65437n];
@@ -2672,14 +2705,14 @@ function drawResidues(){
   $('rsTiles').innerHTML = MOD16.slice(0, need).map((m, i) => '<div class="tile cy"><small>counter ' + (i + 1) + ' · wraps at ' + fmtB(m) + '</small><b>' + fmtB(x % m) + '</b></div>').join('');
   let gx = 0n, gp = 1n;
   for (let i = 0; i < need; i++){ const m = MOD16[i]; gx += gp*(bmod(x % m - gx, m)*inv(gp % m, m) % m); gp *= m; }
-  $('rs16Sub').textContent = name + ' takes ' + need + ' of them';
+  $('rs16Sub').textContent = name + ' takes ' + need + ' counters';
   $('rs16Th').innerHTML = lamp(gx === x) + ' Rebuilt from these ' + need + ' counters alone: <span class="th">' + fmtB(gx) + '</span>. ' + need + ' are enough because their wrap points multiplied together pass 4<sup>' + n + '</sup>, more than ' + name + ' can be.';
 }
-stepper('rsNDn', 'rsNUp', () => RS.n, v => { RS.n = v; drawResidues(); }, () => 1, () => 46);
+stepper('rsNDn', 'rsNUp', () => RS.n, v => { RS.n = v; drawResidues(); }, () => 1, () => 50);
 onSeg($('rsWhich'), v => { RS.which = v; drawResidues(); });
 
 /* ================= BAY 09 CHECKS ================= */
-const CK = {n: 46, runN: 20, rtok: 0};
+const CK = {n: 50, runN: 20, rtok: 0};
 const SUBS = [
   ['HALF-TURN · 2 SYMMETRIES', 'F + R2', 2n, r => r[1] + r[2]],
   ['ONE AXIS MIRROR · 2', 'F + M', 2n, r => r[1] + r[4]],
@@ -2706,7 +2739,7 @@ function drawChecks(){
       && r[2] === 4n*g('b056883') + 2n*g('b056880') + 2n*g('b056882') + 2n*g('b357647') + g('b357648') && r[3] === 2n*g('b357647') + g('b357648');
     t10 = '<div class="tile' + (ok ? ' cy' : ' rd') + '">R2, R4, M, D VS OEIS<small>rebuilt from the exact-symmetry entries</small></div>';
   }
-  const t11 = '<div class="tile cy">R2: SWEEP VS SEARCH<small>equal in the run to n = 46</small></div>';
+  const t11 = '<div class="tile cy">R2: SWEEP VS SEARCH<small>equal in the run to n = 50</small></div>';
   const t12 = '<div class="tile' + (n <= 11 ? ' cy' : '') + '">ALL FIVE VS BRUTE FORCE<small>' + (n <= 11 ? 'equal; every fixed polyomino listed' : 'brute force ran to n = 11') + '</small></div>';
   $('ckAnnD').innerHTML = t8 + t9 + t10 + t11 + t12;
   $('ckSub').textContent = 'n = ' + n + ' · F = ' + fmtB(F);
@@ -2720,7 +2753,7 @@ function updateMaster(){
   const bad = S.bay === 'checks' && ckSums().some(x => x.res !== 0n);
   $('masterLed').className = 'led ' + (bad ? 'tense' : 'cyan idle');
 }
-stepper('ckNDn', 'ckNUp', () => CK.n, v => { CK.n = v; drawChecks(); }, () => 1, () => 46);
+stepper('ckNDn', 'ckNUp', () => CK.n, v => { CK.n = v; drawChecks(); }, () => 1, () => 50);
 stepper('ckRunDn', 'ckRunUp', () => CK.runN, v => { CK.runN = v; $('ckRunN').textContent = v; }, () => 4, () => 22);
 $('ckRun').addEventListener('click', () => {
   const tok = ++CK.rtok, N = CK.runN;
@@ -2735,7 +2768,7 @@ $('ckRun').addEventListener('click', () => {
       const X = br ? (BigInt(br[0]) === F && BigInt(br[1]) === a && BigInt(br[2]) === R2 && BigInt(br[3]) === R4 && BigInt(br[4]) === M && BigInt(br[5]) === D) : null;
       const tag = (k, ok) => '<span style="display:inline-flex;align-items:center;gap:3px;margin-right:7px">' + lamp(ok === true, ok === false ? 'rd' : 'cy') + '<span class="mono" style="font-size:13px;color:var(--' + (ok == null ? 'faint' : 'ink') + ')">' + k + '</span></span>';
       s += '<tr><td class="no">' + n + '</td><td class="num">' + fmtB(F) + '</td><td class="num">' + fmtB(R2) + '</td><td class="num">' + fmtB(R2s) + '</td><td class="num">' + fmtB(R4) + '</td><td class="num">' + fmtB(M) + '</td><td class="num">' + fmtB(D) + '</td><td class="num">' + fmtB(a) + '</td><td>'
-        + tag('B', bfa !== undefined ? bfa === a && sum % 8n === 0n : null) + tag('J', bff !== undefined ? bff === F : null) + tag('R', R2 === R2s) + tag('X', X) + '</td></tr>';
+        + tag('B', bfa !== undefined ? bfa === a && sum % 8n === 0n : null) + tag('F', bff !== undefined ? bff === F : null) + tag('R', R2 === R2s) + tag('X', X) + '</td></tr>';
     }
     $('ckRunTbl').innerHTML = s;
     $('ckRunStamp').textContent = 'N = ' + N + ' in ' + (ms/1000).toFixed(2) + ' s · ' + fmt(out.steps) + ' state-steps · peak ' + fmt(out.peak) + ' states';
@@ -2743,47 +2776,54 @@ $('ckRun').addEventListener('click', () => {
 });
 
 /* ================= cross-references ================= */
-const PDF = '../tex/a000104.pdf';
+const PDF = '../tex/a000104-v2.pdf';
 const REPO = 'https://github.com/charlesreid1/A000104';
-// repo path of a code ref: rust/ and tests/ files live under rust/
-function srcUrl(k, t){ const p = t.split(' · ')[0]; return REPO + '/blob/main/' + (k === 'rust' || k === 'test' ? 'rust/' : '') + p; }
+// a file path in a code reference, linked to the file on GitHub
+const CODE_PATH = /(?:rust\/)?(?:src|tests|python|data)\/[\w.\/*-]+|checks\.py/g;
+function codeHref(p){ p = p.replace(/^rust\//, ''); if (p.includes('*')) p = p.slice(0, p.indexOf('*')).replace(/[^\/]*$/, ''); p = (/^(src|tests)\//.test(p) ? 'rust/' : '') + p; return REPO + (p.endsWith('/') ? '/tree/main/' : '/blob/main/') + p; }
+const codeLinks = t => t.replace(CODE_PATH, p => '<a class="path" href="' + codeHref(p) + '" target="_blank" rel="noopener">' + p + '</a>');
+function codeRef(tag, t){
+  const ps = t.match(CODE_PATH) || [];
+  return ps.length === 1 ? '<a class="ref" href="' + codeHref(ps[0]) + '" target="_blank" rel="noopener"><span class="tag">' + tag + '</span>' + t + '</a>'
+    : '<span class="ref"><span class="tag">' + tag + '</span>' + codeLinks(t) + '</span>';
+}
 const XR = {
-  burn: [['tex', '§2.2 · Equation 2.1 · the Burnside formula', 3], ['tex', '§5.1 · Table 4 · the five counts at n = 41 to 46', 13], ['rust', 'src/lib.rs · terms()'], ['data', 'data/components-46.txt']],
-  bench: [['tex', '§2.1 · Figure 1 · the two seven-cell presets', 3], ['tex', '§2.3 · Lemma 2.1 · hole-free means one polygon', 4], ['rust', 'src/brute.rs · hole_free()']],
+  burn: [['tex', '§2.2 · Equation 2.1 · the Burnside formula', 3], ['tex', '§5.1 · Table 4 · the five counts at n = 41 to 50', 13], ['rust', 'src/lib.rs · terms()'], ['data', 'data/components-50.txt']],
+  bench: [['tex', '§2.1 · Figure 1 · the two seven-cell presets', 2], ['tex', '§2.3 · Lemma 2.1 · hole-free means one polygon', 3], ['rust', 'src/brute.rs · hole_free()']],
   images: [['tex', '§2.1 Definitions · the eight symmetries of the square', 2], ['rust', 'src/brute.rs · MAPS']],
   terms: [['tex', '§2.2 · Equations 2.1 and 2.2', 3], ['tex', '§2.4 · Lemmas 2.2 and 2.3 · the cyan core', 4]],
-  strip: [['tex', '§3.1 · Figure 2 · the "Figure 2" preset is that figure', 7], ['rust', 'src/tm.rs · vertex()'], ['py', 'python/a000104.py · sap_strip()']],
-  state: [['tex', '§3.1 · the state, after Enting (1980)', 6], ['tex', '§4.1 · Layers · a state is one 64-bit word', 11], ['rust', 'src/tm.rs · MAX_STRIP · W + 2 slots of 2 bits fit in 64']],
+  strip: [['tex', '§3.1 · Figure 2 · the "Figure 2" preset is that figure', 6], ['rust', 'src/tm.rs · vertex()'], ['py', 'python/a000104.py · sap_strip()']],
+  state: [['tex', '§3.1 · the state, after Enting (1980)', 6], ['tex', '§4.1 · Layers and shards · a state is one 64-bit word', 11], ['rust', 'src/tm.rs · MAX_STRIP · W + 2 slots of 2 bits fit in 64']],
   rules: [['tex', '§3.1 · The step at a vertex', 6], ['rust', 'src/tm.rs · vertex(), partner_up(), partner_down()']],
-  sweep: [['tex', '§3.1 · Pruning, The mirror merge', 7], ['tex', '§4.1 · The step in two passes, Column boundaries', 11], ['rust', 'src/tm.rs · sweep(), step(), next_column(), mirror()']],
-  layer: [['tex', '§4.1 · Layers · the window of areas', 11], ['rust', 'src/tm.rs · Layer, Sweep::top()']],
-  shards: [['tex', '§4.1 · Shards', 11], ['rust', 'src/tm.rs · shard_count(), shard_of()']],
-  groups: [['tex', '§3.5 · Occupancy', 10], ['tex', '§4.2 · Bucket files', 12], ['rust', 'src/tm.rs · occupancy(), Sweep::window_end(), Sweep::outside()'], ['rust', 'src/spill.rs · BucketSet']],
-  work: [['tex', '§6 · Table 6 · the widest strip\'s share', 15], ['rust', 'src/tm.rs · fixed_with()']],
-  growth: [['tex', '§6 · Table 6 · the runs at n = 42 to 46', 15], ['tex', '§7 · The constant and the growth rate', 16], ['test', 'tests/known.rs · step_counts_match_python · merge off gives 185,242 at N = 16']],
-  place: [['tex', '§3.1 · Each polygon once · placements', 7], ['rust', 'src/tm.rs · Strip::closures']],
+  sweep: [['tex', '§3.1 · Pruning, The mirror merge', 7], ['tex', '§4.1 · The step · two parallel passes', 11], ['rust', 'src/tm.rs · sweep(), step(), next_column(), mirror()']],
+  layer: [['tex', '§4.1 · Layers and shards · the window of areas', 11], ['rust', 'src/tm.rs · Layer, Sweep::top()']],
+  shards: [['tex', '§4.1 · Layers and shards', 11], ['rust', 'src/tm.rs · shard_count(), shard_of()']],
+  groups: [['tex', '§3.6 · Occupancy', 10], ['tex', '§4.1 · Memory and disk · bucket files', 11], ['rust', 'src/tm.rs · occupancy(), Sweep::window_end(), Sweep::outside()'], ['rust', 'src/spill.rs · BucketSet']],
+  work: [['tex', '§6 · Table 10 · the widest strip\'s share', 16], ['rust', 'src/tm.rs · fixed_with()']],
+  growth: [['tex', '§6 · Table 10 · the runs at n = 42 to 50', 16], ['tex', '§7 · The constant and the growth rate', 17], ['test', 'tests/known.rs · step_counts_match_python · merge off gives 185,242 at N = 16']],
+  place: [['tex', '§3.1 · Each polygon once · placements', 6], ['rust', 'src/tm.rs · Strip::closures']],
   exact: [['tex', '§3.1 · Each polygon once · the second difference', 7], ['rust', 'src/tm.rs · fixed_with()']],
-  picked: [['tex', '§3.1 · Each polygon once', 7]],
-  farea: [['tex', '§2.3 · Lemma 2.1 · F(n) = A006724(n)', 4], ['test', 'tests/known.rs · fixed_matches_a006724']],
+  picked: [['tex', '§3.1 · Each polygon once', 6]],
+  farea: [['tex', '§2.3 · Lemma 2.1 · F(n) = A006724(n)', 3], ['test', 'tests/known.rs · fixed_matches_a006724']],
   painter: [['tex', '§2.4 · Lemma 2.2 · the center lies inside', 4], ['tex', '§3.2 · the four kinds of center', 8]],
-  httest: [['tex', '§3.2 · R2 from the same transfer matrix', 8], ['rust', 'src/tm.rs · record_r2()']],
-  occ: [['tex', '§3.2 · the test and the area 2a − i', 8], ['rust', 'src/tm.rs · glues()']],
-  r2tbl: [['tex', '§3.2 · R2 by center', 8], ['rust', 'src/lib.rs · FixedCounts::r2_parts'], ['test', 'tests/known.rs · r2_from_sweep_matches_search']],
-  onejob: [['tex', '§3.3 · The search for the symmetric counts', 9], ['tex', '§4.3 · Orbits', 12], ['rust', 'src/search.rs · Walker::run(), Walker::grow(), Walker::delta()'], ['py', 'python/a000104.py · invariant_counts()']],
+  httest: [['tex', '§3.2 · R2 from the same transfer matrix', 7], ['rust', 'src/tm.rs · record_r2()']],
+  occ: [['tex', '§3.2 · the test and the area 2a − i', 7], ['rust', 'src/tm.rs · glues()']],
+  r2tbl: [['tex', '§4.2 · R2 by center, the sweep against the search', 12], ['rust', 'src/lib.rs · FixedCounts::r2_parts'], ['test', 'tests/known.rs · r2_from_sweep_matches_search']],
+  onejob: [['tex', '§3.3 · The search for the symmetric counts', 9], ['rust', 'src/search.rs · Walker::run(), Walker::grow(), Walker::delta()'], ['py', 'python/a000104.py · invariant_counts()']],
   cores: [['tex', '§2.4 · Table 1 · the cores', 5], ['rust', 'src/search.rs · jobs()']],
-  alljobs: [['tex', '§6 · Table 7 · the search by job', 16], ['tex', '§4.3 · Units', 12], ['rust', 'src/search.rs · symmetric(), parts(), units_of()']],
-  toy: [['tex', '§3.4 · Exact counts from residues', 10]],
-  real: [['tex', '§3.4 · Exact counts from residues', 10], ['rust', 'src/ring.rs · Wrap64, Mod61, crt()'], ['rust', 'src/lib.rs · needs_mod61(), combine()'], ['test', 'tests/known.rs · crt_combines_both_runs']],
-  c16: [['tex', '§3.4 · 16-bit counts', 10], ['rust', 'src/ring.rs · MODULI_16, moduli_16(), crt_many()'], ['rust', 'src/lib.rs · fixed_counts_16()'], ['test', 'tests/known.rs · counts_16_match_counts_64']],
-  ann: [['tex', '§5.3 · Checks', 14], ['tex', '§2.2 · Equation 2.2 · the exact-symmetry entries', 4], ['rust', 'src/main.rs · check()'], ['test', 'tests/known.rs · terms_match_a000104']],
+  alljobs: [['tex', '§3.3 · jobs and units', 9], ['tex', '§6 · The search · core-seconds, R2\'s three jobs', 17], ['rust', 'src/search.rs · symmetric(), parts(), units_of()']],
+  toy: [['tex', '§3.5 · Exact counts from residues', 9]],
+  real: [['tex', '§3.5 · Exact counts from residues', 9], ['rust', 'src/ring.rs · Wrap64, Mod61, crt()'], ['rust', 'src/lib.rs · needs_mod61(), exact()'], ['test', 'tests/known.rs · crt_combines_both_runs']],
+  c16: [['tex', '§3.5 · 16-bit counts', 10], ['rust', 'src/ring.rs · MODULI_16, moduli_16(), crt_many()'], ['rust', 'src/lib.rs · Counts::Bits16, moduli()'], ['test', 'tests/known.rs · counts_16_match_counts_64']],
+  ann: [['tex', '§5.3 · Checks', 13], ['tex', '§2.2 · Equation 2.2 · the exact-symmetry entries', 3], ['rust', 'src/main.rs · check()'], ['test', 'tests/known.rs · terms_match_a000104']],
   compute: [['rust', 'src/lib.rs · fixed_counts(), terms()'], ['rust', 'src/search.rs · symmetric()'], ['rust', 'src/brute.rs · brute()'], ['test', 'tests/known.rs · components_match_brute_force']],
-  pieces: [['tex', '§3.5 · Table 2 · the splits', 10], ['test', 'tests/spill.rs · columns_on_disk_match'], ['test', 'tests/kill.rs · two_and_fourteen_threads_write_the_same_unit_files']],
+  pieces: [['tex', '§3.6 · Table 2 · the splits', 10], ['test', 'tests/spill.rs · columns_on_disk_match'], ['test', 'tests/kill.rs · two_and_fourteen_threads_write_the_same_unit_files']],
 };
 const TAGS = {tex: 'TEX', rust: 'RUST', py: 'PY', test: 'TEST', data: 'DATA'};
 function xrefHtml(list){
   return list.map(([k, t, page]) => page
     ? '<a class="ref" href="' + PDF + '#page=' + page + '" target="_blank" rel="noopener"><span class="tag">' + TAGS[k] + '</span>' + t + ' <span class="pg">p. ' + page + '</span></a>'
-    : '<a class="ref" href="' + srcUrl(k, t) + '" target="_blank" rel="noopener"><span class="tag">' + TAGS[k] + '</span>' + t + '</a>').join('');
+    : codeRef(TAGS[k], t)).join('');
 }
 document.querySelectorAll('[data-xref]').forEach(el => {
   const list = XR[el.dataset.xref]; if (!list) return;
@@ -2792,21 +2832,21 @@ document.querySelectorAll('[data-xref]').forEach(el => {
 });
 // the phase register under the mimic diagram
 const REG = [
-  ['Strips W = 1 … ⌈n/2⌉', 'strips', '§3.1 Each polygon once', 7, 'src/tm.rs · fixed_with()'],
+  ['Strips W = 1 … ⌈n/2⌉', 'strips', '§3.1 Each polygon once', 6, 'src/tm.rs · fixed_with()'],
   ['Vertex steps', 'cut', '§3.1 The step at a vertex · Figure 2', 6, 'src/tm.rs · vertex(), step()'],
   ['Column shift · pruning · mirror merge', 'sweep', '§3.1 Pruning, The mirror merge · §4.1', 7, 'src/tm.rs · next_column(), mirror()'],
-  ['Half-turn test', 'halfturn', '§3.2 R2 from the same transfer matrix', 8, 'src/tm.rs · glues(), record_r2()'],
+  ['Half-turn test', 'halfturn', '§3.2 R2 from the same transfer matrix', 7, 'src/tm.rs · glues(), record_r2()'],
   ['Second differences', 'strips', '§3.1 Each polygon once', 7, 'src/tm.rs · fixed_with()'],
-  ['CRT', 'residues', '§3.4 Exact counts from residues', 10, 'src/ring.rs · crt(), crt_many() · src/lib.rs · combine()'],
-  ['Orbits of g', 'search', '§3.3 · §4.3 Orbits', 9, 'src/search.rs · Orbits::new()'],
+  ['CRT', 'residues', '§3.5 Exact counts from residues', 9, 'src/ring.rs · crt(), crt_many() · src/lib.rs · exact()'],
+  ['Orbits of g', 'search', '§3.3 · orbits in place of cells', 9, 'src/search.rs · Orbits::new()'],
   ['Forced cores', 'search', '§2.4 Forced cores · Table 1', 4, 'src/search.rs · jobs()'],
   ['Add · exclude', 'search', '§3.3 The search for the symmetric counts', 9, 'src/search.rs · Walker::grow()'],
   ['Euler check', 'symmetry', '§3.3 · χ = V − E + F', 9, 'src/search.rs · Walker::delta()'],
-  ['Units', 'search', '§4.3 Units', 12, 'src/search.rs · parts(), units_of()'],
+  ['Units', 'search', '§3.3 · jobs and units', 9, 'src/search.rs · parts(), units_of()'],
   ['Burnside', 'pipeline', '§2.2 Equation 2.1', 3, 'src/lib.rs · terms()'],
-  ['Checks', 'checks', '§5.3 Checks', 14, 'src/main.rs · check() · tests/known.rs'],
+  ['Checks', 'checks', '§5.3 Checks', 13, 'src/main.rs · check() · tests/known.rs'],
 ];
-$('regTbl').innerHTML = REG.map(([ph, bay, tex, page, rs]) => '<tr><td class="no">' + ph + '</td><td><a href="#' + bay + '" class="baylink">' + $('tab-' + bay).querySelector('.kl').textContent + '</a></td><td><a class="ref" href="' + PDF + '#page=' + page + '" target="_blank" rel="noopener">' + tex + ' <span class="pg">p. ' + page + '</span></a></td><td class="mono">' + rs.replace(/(?:src|tests)\/\w+\.rs/g, p => '<a href="' + srcUrl('rust', p) + '" target="_blank" rel="noopener">' + p + '</a>') + '</td></tr>').join('');
+$('regTbl').innerHTML = REG.map(([ph, bay, tex, page, rs]) => '<tr><td class="no">' + ph + '</td><td><a href="#' + bay + '" class="baylink">' + $('tab-' + bay).querySelector('.kl').textContent + '</a></td><td><a class="ref" href="' + PDF + '#page=' + page + '" target="_blank" rel="noopener">' + tex + ' <span class="pg">p. ' + page + '</span></a></td><td class="mono">' + codeLinks(rs) + '</td></tr>').join('');
 
 /* ================= tabs, keys, loop ================= */
 const BAYS = ['pipeline', 'symmetry', 'cut', 'sweep', 'strips', 'halfturn', 'search', 'residues', 'checks'];
@@ -2843,13 +2883,13 @@ function show(b){
 }
 BAYS.forEach(k => $('tab-' + k).addEventListener('click', () => show(k)));
 const ARROWS = {
-  pipeline: d => { P1.n = clamp(P1.n + d, 1, 46); drawPipeline(); },
+  pipeline: d => { P1.n = clamp(P1.n + d, 1, 50); drawPipeline(); },
   cut: d => { CUT.k = clamp(CUT.k + d, 0, CUT.total); drawCut(); },
   sweep: d => swMovePick(d),
   strips: d => { ST.a = clamp(ST.a + d, 1, ST.N); $('stA').textContent = ST.a; drawStrips(); },
   search: d => { if (d > 0 && SR.st && !SR.st.done){ SR.st.gen.next(); drawSearch(); } },
   residues: d => { TOY.x = clamp(TOY.x + d, 0, 9699); drawToy(); },
-  checks: d => { CK.n = clamp(CK.n + d, 1, 46); drawChecks(); },
+  checks: d => { CK.n = clamp(CK.n + d, 1, 50); drawChecks(); },
 };
 document.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
