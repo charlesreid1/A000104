@@ -535,7 +535,7 @@ a.ref:hover .pg{color:var(--amber)}
   </div>
 </header>
 
-<p class="brief">The program that computed A000104(41) to A000104(50), taken apart into its phases. Each bay runs the real algorithm in this page, ported from <a href="https://github.com/charlesreid1/A000104/blob/main/rust/src/tm.rs"><code>rust/src/tm.rs</code></a>, <a href="https://github.com/charlesreid1/A000104/blob/main/rust/src/search.rs"><code>rust/src/search.rs</code></a> and <a href="https://github.com/charlesreid1/A000104/blob/main/python/a000104.py"><code>python/a000104.py</code></a>, at sizes a browser handles in a second; the values at n = 41 to 50 come from <a href="https://github.com/charlesreid1/A000104/blob/main/data/components-50.txt"><code>data/components-50.txt</code></a>. Notes on the left cite <a href="../tex/a000104-v2.pdf">tex/a000104-v2.pdf</a> by section heading.</p>
+<p class="brief">Each bay below covers one phase of the program that computed A000104(41) to A000104(50) and runs that phase's algorithm in this page, ported from <a href="https://github.com/charlesreid1/A000104/blob/main/rust/src/tm.rs"><code>rust/src/tm.rs</code></a>, <a href="https://github.com/charlesreid1/A000104/blob/main/rust/src/search.rs"><code>rust/src/search.rs</code></a> and <a href="https://github.com/charlesreid1/A000104/blob/main/python/a000104.py"><code>python/a000104.py</code></a>, at sizes a browser handles in a second. The values at n = 41 to 50 come from <a href="https://github.com/charlesreid1/A000104/blob/main/data/components-50.txt"><code>data/components-50.txt</code></a>. Notes on the left cite <a href="../tex/a000104-v2.pdf">tex/a000104-v2.pdf</a> by section heading.</p>
 
 <nav class="keys" role="tablist" aria-label="Phases">
   <button class="key" role="tab" id="tab-pipeline" aria-controls="bay-pipeline"><i class="lamp"></i><span class="kn">1</span><span class="kl">Pipeline</span></button>
@@ -551,28 +551,28 @@ a.ref:hover .pg{color:var(--amber)}
 
 <!-- ============ BAY 01 PIPELINE ============ -->
 <section class="bay" id="bay-pipeline" role="tabpanel" aria-labelledby="tab-pipeline">
-  <div class="bay-head"><span class="bay-no">BAY 01</span><h2 class="bay-title">Pipeline</h2><span class="bay-sub">Five counts, two engines, one sum</span></div>
+  <div class="bay-head"><span class="bay-no">BAY 01</span><h2 class="bay-title">Pipeline</h2><span class="bay-sub">Five Burnside counts and their algorithms</span></div>
   <div class="bay-body">
     <div class="notes">
       <article class="pr">
         <h3>Five counts</h3>
-        <p>Burnside's lemma counts orbits as the average number of elements each group element fixes. The eight symmetries of the square act on the fixed hole-free n-ominoes, and the orbits are the free ones, so A000104(n) = (F + R2 + 2 R4 + 2 M + 2 D) / 8.</p>
+        <p>Burnside's lemma counts orbits as the average number of elements each group element fixes. The eight symmetries of the square act on the fixed hole-free n-ominoes with one orbit per free hole-free n-omino, so A000104(n) = (F + R2 + 2 R4 + 2 M + 2 D) / 8.</p>
         <p>F counts every fixed hole-free n-omino (A006724). R2, R4, M and D count those with a half-turn, a quarter-turn, a vertical mirror and a diagonal mirror symmetry. At n = 50 the largest of the four is about 2 × 10⁻¹⁴ of F.</p>
         <span class="src"><a class="ref" href="../tex/a000104-v2.pdf#page=2"><span class="tag">TEX</span>§2.2 Counting by symmetry › The Burnside formula</a></span>
       </article>
       <article class="pr">
-        <h3>Two engines</h3>
-        <p>A transfer matrix over self-avoiding polygons gives F, and a test at each polygon's center inside the same sweep gives R2. A Redelmeier search over the orbits of each symmetry gives R4, M and D, and R2 again as a check.</p>
+        <h3>Two algorithms</h3>
+        <p>A transfer-matrix sweep over self-avoiding polygons gives F, and a test at each polygon's center during that sweep gives R2. A Redelmeier search over the orbits of each symmetry gives R4, M and D, and R2 again as a check.</p>
         <span class="src"><a class="ref" href="../tex/a000104-v2.pdf#page=6"><span class="tag">TEX</span>§3 Algorithms</a><span class="ref"><span class="tag">RUST</span><a class="path" href="https://github.com/charlesreid1/A000104/blob/main/rust/src/tm.rs" target="_blank" rel="noopener">src/tm.rs</a>, <a class="path" href="https://github.com/charlesreid1/A000104/blob/main/rust/src/search.rs" target="_blank" rel="noopener">src/search.rs</a>, <a class="path" href="https://github.com/charlesreid1/A000104/blob/main/rust/src/lib.rs" target="_blank" rel="noopener">src/lib.rs</a></span></span>
       </article>
       <article class="pr">
-        <h3>Exact from residues</h3>
+        <h3>Exact counts from residues</h3>
         <p>The sweep counts in 64-bit words, once modulo 2⁶⁴ and once modulo the prime 2⁶¹ − 1, and the Chinese remainder theorem rebuilds each count from the two residues.</p>
         <span class="src"><a class="ref" href="../tex/a000104-v2.pdf#page=9"><span class="tag">TEX</span>§3.5 Algorithms › Exact counts from residues</a></span>
       </article>
       <article class="pr">
         <h3>Reading the diagram</h3>
-        <p class="on"><span class="tag">ON THE PANEL</span>Each box opens the bay that takes that phase apart. The values on the boxes follow n; step n with the stepper or the arrow keys.</p>
+        <p class="on"><span class="tag">ON THE PANEL</span>Each box opens the bay for the box's phase. The values on the boxes follow n; step n with the stepper or the arrow keys.</p>
       </article>
     </div>
     <div class="specs">
@@ -596,7 +596,7 @@ a.ref:hover .pg{color:var(--amber)}
       <p class="legend"><span class="c">Cyan</span> pipe: R2 from the sweep checked against R2 from the search. <span class="a">Amber</span> outline: the box under the pointer.</p>
     </div>
     <div class="mod">
-      <div class="lab"><span>Register · where each phase lives</span><span class="sub">bay · manuscript section · code</span></div>
+      <div class="lab"><span>Phase register</span><span class="sub">bay · manuscript section · code</span></div>
       <div class="tbl-wrap"><table class="reg tight xreg"><thead><tr><th>Phase</th><th>Bay</th><th>TEX · a000104-v2.pdf</th><th>RUST · rust/</th></tr></thead><tbody id="regTbl"></tbody></table></div>
     </div>
   </div>
@@ -608,24 +608,24 @@ a.ref:hover .pg{color:var(--amber)}
   <div class="bay-body">
     <div class="notes">
       <article class="pr">
-        <h3>Hole-free means one polygon</h3>
-        <p>A polyomino has no holes exactly when its boundary is a single self-avoiding polygon. A <em>pinch</em>, a vertex where only two diagonally opposite cells are present, always encloses a hole: the path of cells joining the two, closed through the pinch, cuts off one of the empty cells there.</p>
-        <p>So F(n) is A006724, the self-avoiding polygons of area n, and the transfer matrix can count polygons in place of polyominoes.</p>
+        <h3>Hole-free polyominoes as polygons</h3>
+        <p>A polyomino has no holes exactly when its boundary is a single self-avoiding polygon. A <em>pinch</em>, a vertex where only two diagonally opposite cells are present, always encloses a hole: the path of cells joining the two diagonal cells, closed through the pinch, cuts off one of the two empty cells at the pinch.</p>
+        <p>F(n) is therefore A006724, the number of self-avoiding polygons of area n, and the transfer matrix can count polygons in place of polyominoes.</p>
         <span class="src"><a class="ref" href="../tex/a000104-v2.pdf#page=3"><span class="tag">TEX</span>§2.3 Counting by symmetry › Hole-free polyominoes are polygons</a></span>
       </article>
       <article class="pr">
         <h3>Holes by the Euler characteristic</h3>
-        <p>For a connected union of closed cells, χ = V − E + F is 1 minus the number of holes, where V, E and F count its distinct corners, edges and cells. The search keeps χ as it adds cells.</p>
+        <p>For a connected union of closed cells, χ = V − E + F is 1 minus the number of holes, where V, E and F count its distinct corners, edges and cells. The search updates χ as it adds each cell.</p>
         <span class="src"><a class="ref" href="../tex/a000104-v2.pdf#page=9"><span class="tag">TEX</span>§3.3 Algorithms › The search for the symmetric counts</a></span>
       </article>
       <article class="pr">
         <h3>Forced cores</h3>
-        <p>A rotation that maps a hole-free polyomino onto itself has its center in the interior, so the one, two or four cells around the center belong to it. A mirror line meets it in one segment, so the cells on the axis form one unbroken run.</p>
+        <p>A rotation that maps a hole-free polyomino onto itself has its center in the polyomino's interior, so the polyomino contains the one, two or four cells around the center. A mirror line meets the polyomino in one segment, so the cells on the axis form one unbroken run.</p>
         <span class="src"><a class="ref" href="../tex/a000104-v2.pdf#page=4"><span class="tag">TEX</span>§2.4 Counting by symmetry › Forced cores</a></span>
       </article>
       <article class="pr">
         <h3>The interactive panels</h3>
-        <p class="on"><span class="tag">ON THE PANEL</span>Click or drag on the grid to place cells. The eight images light cyan where the symmetry maps the shape onto a translate of itself; the Burnside row adds up to the number of symmetries that fix it.</p>
+        <p class="on"><span class="tag">ON THE PANEL</span>Click or drag on the grid to place cells. Each of the eight images lights cyan when its symmetry maps the drawn shape onto a translate of the shape, and the table below the images lists, for each of the eight Burnside terms, whether that term's symmetry fixes the shape.</p>
       </article>
     </div>
     <div class="specs">
@@ -675,7 +675,7 @@ a.ref:hover .pg{color:var(--amber)}
       </article>
       <article class="pr">
         <h3>The step at a vertex</h3>
-        <p>A vertex uses 0 or 2 of its 4 edges. Two are crossed before it is visited, the edge from below and the edge from the left, and two after, so the step starts an arc, extends one, or joins two ends. Joining two lower ends turns the partner of the upper one into a lower end, and joining two upper ends does the reverse. Joining the two ends of one arc closes the polygon, allowed only when no other arc is open.</p>
+        <p>A vertex uses 0 or 2 of its 4 edges. Passing the vertex moves the cut from the vertex's lower and left edges to its right and upper edges, so the step starts an arc, extends an arc, or joins two arc ends. Joining two lower ends makes the partner of the upper joined end a lower end, and joining two upper ends makes the partner of the lower joined end an upper end. The step joins the two ends of one arc, closing the polygon, only when no other arc is open.</p>
         <span class="src"><a class="ref" href="https://github.com/charlesreid1/A000104/blob/main/rust/src/tm.rs" target="_blank" rel="noopener"><span class="tag">RUST</span>src/tm.rs · vertex(), partner_up(), partner_down()</a></span>
       </article>
       <article class="pr">
@@ -684,7 +684,7 @@ a.ref:hover .pg{color:var(--amber)}
       </article>
       <article class="pr">
         <h3>The interactive panels</h3>
-        <p class="on"><span class="tag">ON THE PANEL</span>Draw a hole-free polyomino in the strip, then scrub the vertex rail or press ← →. The amber ring is the next vertex; the dashed line is the cut. The full sweep follows every successor; here the polygon picks one at each vertex.</p>
+        <p class="on"><span class="tag">ON THE PANEL</span>Draw a hole-free polyomino in the strip, then drag the vertex slider or press the left and right arrow keys. The amber ring is the next vertex; the dashed line is the cut. The full sweep follows every successor of every state, and the strip shows only the successor that the drawn polygon takes at each vertex.</p>
       </article>
     </div>
     <div class="specs">
@@ -705,7 +705,7 @@ a.ref:hover .pg{color:var(--amber)}
       </div>
       <div class="col">
         <div class="mod" data-xref="state">
-          <div class="lab"><span>State at the cut</span><span class="sub">top of the strip first, as in the picture</span></div>
+          <div class="lab"><span>State at the cut</span><span class="sub">top of the strip first, matching the strip drawing</span></div>
           <div class="srows" id="cutSlots"></div>
           <div class="word" id="cutWord"></div>
         </div>
@@ -731,17 +731,17 @@ a.ref:hover .pg{color:var(--amber)}
       </article>
       <article class="pr">
         <h3>Pruning</h3>
-        <p>Every column of a polygon holds a cell, and the strip of W rows only needs polygons of length at least W. So after column c a state is dropped once its least area passes N − (W − 1 − c).</p>
+        <p>Every column of a polygon holds a cell, and the strip of W rows only needs polygons of length at least W. After column c, the sweep therefore drops a state once the state's least area passes N − (W − 1 − c).</p>
       </article>
       <article class="pr">
         <h3>The mirror merge</h3>
-        <p>The strip is symmetric top to bottom, so at a column boundary a state and its mirror image, positions reversed and labels 1 and 2 swapped, have the same completions. The two merge into one. At N = 24 this removes 44% of the states at column boundaries.</p>
+        <p>The strip is symmetric top to bottom, so at a column boundary a state and its mirror image, positions reversed and labels 1 and 2 swapped, have the same completions. The sweep merges each such pair into one state, which at N = 24 removes 44% of the states at column boundaries.</p>
         <span class="src"><a class="ref" href="https://github.com/charlesreid1/A000104/blob/main/rust/src/tm.rs" target="_blank" rel="noopener"><span class="tag">RUST</span>src/tm.rs · next_column(), mirror()</a><a class="ref" href="../tex/a000104-v2.pdf#page=7"><span class="tag">TEX</span>§3.1 · The mirror merge · after Barequet and Ben-Shachar (2026), Sect. 4.3</a></span>
       </article>
       <article class="pr">
         <h3>Shards and occupancy groups</h3>
         <p>A layer of 16,384 states or more splits into four shards per thread by a multiplicative hash of the word. A step runs in two passes: each shard maps its states to successors and routes them to their new shard, then each shard adds up what it received.</p>
-        <p>While the sweep works on one window of rows, states that differ in the occupancy outside the window never combine. Under a memory limit these groups go to bucket files on disk, and each bucket is stepped in memory.</p>
+        <p>While the sweep works on one window of rows, states that differ in the occupancy outside the window never combine. Under a memory limit, the sweep writes these occupancy groups to bucket files on disk and steps each bucket in memory.</p>
         <span class="src"><a class="ref" href="../tex/a000104-v2.pdf#page=10"><span class="tag">TEX</span>§3.6 Algorithms › Independent pieces · after Jensen (2003)</a></span>
       </article>
     </div>
@@ -757,7 +757,7 @@ a.ref:hover .pg{color:var(--amber)}
         </div>
         <div class="well" style="margin-top:12px"><canvas id="swCv" class="cv-chart tall" tabindex="0" aria-label="Layer size after each vertex step; click to pick a vertex"></canvas></div>
         <div class="kv" style="margin-top:12px" id="swKv"></div>
-        <p class="legend">Bars: states after each vertex, one group per column. Click a bar, or use ← →, to open that layer below. <span class="a">Amber</span>: the vertex you picked.</p>
+        <p class="legend">Bars: states after each vertex, one group of bars per column. Click a bar, or press the left and right arrow keys, to open the bar's layer below. <span class="a">Amber</span>: the vertex you picked.</p>
       </div>
       <div class="g2">
         <div class="mod" data-xref="layer">
@@ -804,13 +804,13 @@ a.ref:hover .pg{color:var(--amber)}
     <div class="notes">
       <article class="pr">
         <h3>Each polygon once</h3>
-        <p>A run in a strip of W rows counts a polygon of height h ≤ W once for each of its W − h + 1 vertical placements. With T<sub>W</sub> that strip's count at one area and length, the polygons of height exactly h number T<sub>h</sub> − 2 T<sub>h−1</sub> + T<sub>h−2</sub>.</p>
+        <p>A run in a strip of W rows counts a polygon of height h ≤ W once for each of its W − h + 1 vertical placements. Write T<sub>W</sub> for the count from the strip of W rows at one area and length. The count of polygons of height exactly h is then T<sub>h</sub> − 2 T<sub>h−1</sub> + T<sub>h−2</sub>.</p>
         <p>A quarter-turn swaps height and length L, so only h ≤ L is needed, counted twice when h &lt; L. Since h + L − 1 ≤ N, the strips stop at ⌈N/2⌉ rows.</p>
         <span class="src"><a class="ref" href="../tex/a000104-v2.pdf#page=6"><span class="tag">TEX</span>§3.1 Algorithms › The transfer matrix for F</a><a class="ref" href="https://github.com/charlesreid1/A000104/blob/main/rust/src/tm.rs" target="_blank" rel="noopener"><span class="tag">RUST</span>src/tm.rs · fixed_with()</a></span>
       </article>
       <article class="pr">
-        <h3>The difference stays exact under pruning</h3>
-        <p>It is taken at each length L separately. For h ≤ L it needs strips h, h − 1 and h − 2 only at lengths L ≥ h, and the strip of W rows keeps every polygon of length at least W.</p>
+        <h3>Second differences under pruning</h3>
+        <p>The second difference is taken at each length L separately. For h ≤ L the difference needs strips h, h − 1 and h − 2 only at lengths L ≥ h, and the strip of W rows keeps every polygon of length at least W.</p>
       </article>
       <article class="pr">
         <h3>One run per N</h3>
@@ -861,12 +861,12 @@ a.ref:hover .pg{color:var(--amber)}
 
 <!-- ============ BAY 06 HALF-TURN ============ -->
 <section class="bay" id="bay-halfturn" role="tabpanel" aria-labelledby="tab-halfturn" hidden>
-  <div class="bay-head"><span class="bay-no">BAY 06</span><h2 class="bay-title">Half-turn</h2><span class="bay-sub">R2 from the same sweep, by a test at the center</span></div>
+  <div class="bay-head"><span class="bay-no">BAY 06</span><h2 class="bay-title">Half-turn</h2><span class="bay-sub">R2 from the sweep for F, by a test at the center</span></div>
   <div class="bay-body">
     <div class="notes">
       <article class="pr">
-        <h3>Half a polygon is enough</h3>
-        <p>A polygon with 180-degree symmetry is its left half plus the half-turned copy of that half. The sweep for F already carries every left half, since the copy is one possible completion, so R2 needs only a test on states the sweep already has, made where it reaches the center.</p>
+        <h3>R2 from half a polygon</h3>
+        <p>A polygon with 180-degree symmetry is its left half plus the half-turned copy of that half. The sweep for F already carries every left half, since the copy is one possible completion, so R2 needs only a test on the sweep's states when the sweep reaches the center.</p>
         <span class="src"><a class="ref" href="../tex/a000104-v2.pdf#page=7"><span class="tag">TEX</span>§3.2 Algorithms › R2 from the same transfer matrix · Shirakawa (2025), Sect. 6.1 suggests this as future work</a></span>
       </article>
       <article class="pr">
@@ -877,11 +877,11 @@ a.ref:hover .pg{color:var(--amber)}
       <article class="pr">
         <h3>Four centers</h3>
         <p>The center sits on the strip's middle line, at height W/2. Odd L puts it in a column of cells: a cell center for odd h, a horizontal edge's midpoint for even h, tested after the column's last vertex. Even L puts it on a vertex column: a vertex for even h, a vertical edge's midpoint for odd h, tested partway up the column.</p>
-        <p>The swept cells and their images overlap in the cells the cut splits, so the area is 2a − i (odd L) or 2a − 2i (even L).</p>
+        <p>The swept cells and their images overlap in the cells the cut splits, so the polygon's area is 2a − i (odd L) or 2a − 2i (even L), where a is the swept area and i counts the inside cells that the cut splits.</p>
       </article>
       <article class="pr">
         <h3>The interactive panels</h3>
-        <p class="on"><span class="tag">ON THE PANEL</span>Pick a center and paint: each click places a cell and its half-turned image. Shift-click places one cell alone, to break the symmetry and watch the test reject it.</p>
+        <p class="on"><span class="tag">ON THE PANEL</span>Pick a center and paint: each click places a cell and its half-turned image. Shift-click places a single cell without its half-turned image, which breaks the symmetry, and the test then rejects the shape.</p>
       </article>
     </div>
     <div class="specs">
@@ -897,7 +897,7 @@ a.ref:hover .pg{color:var(--amber)}
             <div class="lab"><span>In the strip, at the test</span><span class="sub" id="htSub"></span></div>
             <div class="well"><canvas id="htCv" class="cv-ht" aria-label="The polygon placed in the strip at the test point"></canvas></div>
             <div class="rowx" style="margin-top:10px"><div class="stepper"><span class="tag">W</span><button id="htWDn" aria-label="Narrower strip">−</button><span class="val n" id="htW">3</span><button id="htWUp" aria-label="Wider strip">+</button></div><span class="hint" id="htWHint"></span></div>
-            <p class="legend">Ink: the swept part. <span class="c">Cyan</span>: its half-turned copy and the center.</p>
+            <p class="legend">Gray: the swept part. <span class="c">Cyan</span>: its half-turned copy and the center.</p>
           </div>
         </div>
       </div>
@@ -925,23 +925,23 @@ a.ref:hover .pg{color:var(--amber)}
     <div class="notes">
       <article class="pr">
         <h3>Add or exclude</h3>
-        <p>Redelmeier's algorithm lists every connected set of cells that contains a start set, each once. It keeps a list of untried neighbors; each untried cell is either added, and its new neighbors join the list, or excluded for the rest of that branch.</p>
+        <p>Redelmeier's algorithm lists each connected set of cells that contains a start set exactly once. It keeps a list of untried neighbors; each untried cell is either added, and its new neighbors join the list, or excluded for the rest of the current branch.</p>
         <span class="src"><a class="ref" href="../tex/a000104-v2.pdf#page=9"><span class="tag">TEX</span>§3.3 Algorithms › The search for the symmetric counts · Redelmeier (1981)</a></span>
       </article>
       <article class="pr">
         <h3>Orbits in place of cells</h3>
-        <p>Run on the orbits of a symmetry g in place of single cells, from a forced core, the recursion lists the polyominoes that contain the core and are symmetric under g. An orbit adds 1, 2 or 4 cells, one at a time, to keep χ.</p>
+        <p>When the recursion runs on the orbits of a symmetry g in place of single cells, starting from a forced core, it lists the polyominoes that contain the core and are symmetric under g. An orbit adds its 1, 2 or 4 cells one at a time, so the search can update χ after each cell.</p>
         <p>Adding a cell changes χ by its corners not yet present plus its neighbors already present, minus 3. A set is counted when χ = 1.</p>
         <span class="src"><a class="ref" href="../tex/a000104-v2.pdf#page=9"><span class="tag">TEX</span>§3.3 Algorithms › The search for the symmetric counts · cores after Mason (2022)</a></span>
       </article>
       <article class="pr">
         <h3>Units</h3>
-        <p>A run more than 11 orbits deep splits at depth 8 into 4<sup>d − 11</sup> parts, at most 1,024; part i of p continues only every p-th branch. The split depends on the run alone, so the units are the same on every machine and thread count.</p>
+        <p>A run d orbits deep with d &gt; 11 splits at depth 8 into 4<sup>d − 11</sup> parts, at most 1,024, and part i of p continues only the depth-8 branches numbered i mod p. The split depends on the run alone, so these parts, the search's units of work, are the same on every machine and thread count.</p>
         <span class="src"><a class="ref" href="https://github.com/charlesreid1/A000104/blob/main/rust/src/search.rs" target="_blank" rel="noopener"><span class="tag">RUST</span>src/search.rs</a></span>
       </article>
       <article class="pr">
         <h3>The interactive panels</h3>
-        <p class="on"><span class="tag">ON THE PANEL</span>Pick a job and n, then step or run. Ink: the set. Dashed: untried orbits. ×: excluded on this branch. <span style="color:var(--cyan)">Cyan</span>: the orbit just added, and the symmetry's center or axis.</p>
+        <p class="on"><span class="tag">ON THE PANEL</span>Pick a job and n, then step or run. Solid gray: the cells added so far. Dashed: untried orbits. ×: excluded on the current branch. <span style="color:var(--cyan)">Cyan</span>: the orbit just added, and the symmetry's center or axis.</p>
       </article>
     </div>
     <div class="specs">
@@ -982,22 +982,22 @@ a.ref:hover .pg{color:var(--amber)}
 
 <!-- ============ BAY 08 RESIDUES ============ -->
 <section class="bay" id="bay-residues" role="tabpanel" aria-labelledby="tab-residues" hidden>
-  <div class="bay-head"><span class="bay-no">BAY 08</span><h2 class="bay-title">Residues</h2><span class="bay-sub">Counting on counters that wrap around, then rebuilding the count</span></div>
+  <div class="bay-head"><span class="bay-no">BAY 08</span><h2 class="bay-title">Residues</h2><span class="bay-sub">Exact counts from counters that wrap around</span></div>
   <div class="bay-body">
     <div class="notes">
       <article class="pr">
-        <h3>The counts are too big for one counter</h3>
-        <p>The sweep keeps its counts in 64-bit words. A word wraps around after 2⁶⁴ − 1, a 20-digit number, the way a car's odometer rolls over to 0. F(50) has 28 digits, so a single word cannot hold it.</p>
+        <h3>Counts too big for one counter</h3>
+        <p>The sweep keeps its counts in 64-bit words, and a word wraps around to 0 after 2⁶⁴ − 1, a 20-digit number. F(50) has 28 digits and does not fit in one word.</p>
       </article>
       <article class="pr">
-        <h3>Two counters are enough</h3>
-        <p>The program runs the sweep twice, with counters that wrap at two different points: once at 2⁶⁴, once at 2⁶¹ − 1. Each run on its own loses the top of the number. Together they pin it down, because only one number below the two wrap points multiplied together leaves both readings.</p>
-        <p>The example on the right shows the same thing with counters that wrap at 100 and at 97.</p>
+        <h3>Two counters</h3>
+        <p>The program runs the sweep twice, with counters that wrap at 2⁶⁴ and at 2⁶¹ − 1. Each run on its own loses the top of the count, but together the two runs give the count. By the Chinese remainder theorem, the two counter values determine any count below 2⁶⁴ × (2⁶¹ − 1).</p>
+        <p>The example panel on the right rebuilds a count from counters that wrap at 100 and at 97.</p>
         <span class="src"><a class="ref" href="../tex/a000104-v2.pdf#page=9"><span class="tag">TEX</span>§3.5 Algorithms › Exact counts from residues</a><a class="ref" href="https://github.com/charlesreid1/A000104/blob/main/rust/src/ring.rs" target="_blank" rel="noopener"><span class="tag">RUST</span>src/ring.rs · crt()</a></span>
       </article>
       <article class="pr">
-        <h3>Smaller counters, more runs</h3>
-        <p>The sweep can also use 16-bit counters, which wrap near 65,536 and take about a third of the memory. Then it needs more runs, one counter each, until the wrap points multiplied together pass the largest the count can be.</p>
+        <h3>Sixteen-bit counters</h3>
+        <p>The sweep can also use 16-bit counters, which wrap near 65,536 and take about a third of the memory. The sweep then needs more runs, one per 16-bit counter, until the product of the wrap points passes the largest possible count.</p>
         <span class="src"><a class="ref" href="https://github.com/charlesreid1/A000104/blob/main/rust/src/ring.rs" target="_blank" rel="noopener"><span class="tag">RUST</span>src/ring.rs · MODULI_16, crt_many()</a></span>
       </article>
     </div>
@@ -1016,7 +1016,7 @@ a.ref:hover .pg{color:var(--amber)}
         </div>
         <div class="klab" style="margin:16px 0 8px">Rebuilding the count from the two counters alone</div>
         <div class="tries" id="tyTries"></div>
-        <p class="legend">This works for every count from 0 to 9,699, one less than 100 × 97. The counters share no factor, which is what makes the match unique.</p>
+        <p class="legend">The two counter values determine every count from 0 to 9,699, one less than 100 × 97, because 100 and 97 share no factor.</p>
       </div>
       <div class="mod" data-xref="real">
         <div class="lab"><span>The real counters · two runs of the sweep</span><span class="sub">wrap at 2⁶⁴ and at 2⁶¹ − 1</span></div>
@@ -1047,8 +1047,8 @@ a.ref:hover .pg{color:var(--amber)}
         <span class="src"><a class="ref" href="../tex/a000104-v2.pdf#page=13"><span class="tag">TEX</span>§5.3 Results › Checks</a></span>
       </article>
       <article class="pr">
-        <h3>What the checks reach</h3>
-        <p>Above n = 41 the checks that use none of the sweep's code reach F only modulo 8: R2 from the search checks the sweep's R2, and the Burnside sums catch an error in F only when 8 does not divide it.</p>
+        <h3>Checks independent of the sweep</h3>
+        <p>Above n = 41 the checks that use none of the sweep's code reach F only modulo 8: R2 from the search checks the sweep's R2, and the Burnside sums catch an error in F only when 8 does not divide the erroneous term.</p>
         <span class="src"><a class="ref" href="../tex/a000104-v2.pdf#page=13"><span class="tag">TEX</span>§5.3 Results › Checks</a></span>
       </article>
       <article class="pr">
@@ -1063,10 +1063,10 @@ a.ref:hover .pg{color:var(--amber)}
         </div>
       </div>
       <div class="mod" data-xref="ann">
-        <div class="lab"><span>Annunciator</span><span class="sub" id="ckSub"></span></div>
+        <div class="lab"><span>Subgroup Burnside Sums</span><span class="sub" id="ckSub"></span></div>
         <div class="lamps" style="margin-bottom:12px"><span><i class="lampdot cy"></i>holds</span><span><i class="lampdot rd"></i>fails</span><span><i class="lampdot"></i>no data at this n</span></div>
         <div class="klab" style="margin-bottom:6px">Burnside sums, one per group of symmetries</div>
-        <p class="legend" style="margin:0 0 8px">Each group of the square's symmetries gives its own Burnside sum: add up, over the group's symmetries, how many fixed polyominoes each one fixes. The sum must divide evenly by the group's size, so each tile shows its remainder, which must be 0.</p>
+        <p class="legend" style="margin:0 0 8px">Each subgroup of the square's eight symmetries has its own Burnside sum: the total, over the subgroup's symmetries, of the fixed polyominoes that each symmetry gives back. The sum is a multiple of the subgroup's order, so each tile shows the sum's remainder modulo that order, which must be 0.</p>
         <div class="ann" id="ckAnnS"></div>
         <div class="klab" style="margin:16px 0 6px">The counts against other sources</div>
         <div class="ann" id="ckAnnD"></div>
