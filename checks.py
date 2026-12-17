@@ -9,6 +9,8 @@ Usage:
   python3 checks.py compare COMPONENTS     a new run against components-46.txt
   python3 checks.py exact COMPONENTS GROUPS  the exact-symmetry sequences A056879 to A056884, A357647
                                             and A357648 from the at-least counts and `rust ... groups N`
+  python3 checks.py axis COMPONENTS PARTS CENTERS [--bfile DIR]  A056879 split by where its axis
+                                            runs, from `rust ... parts` and `rust ... groups N --centers`
 """
 import sys
 from pathlib import Path
@@ -169,8 +171,60 @@ def exact(rows, groups_name):
     return out, bad
 
 
+AXIS_URL = 'https://github.com/charlesreid1/A000104'
+AXIS_FILES = {
+    'cells': ('bfile-hole-free-axis-through-cells.txt', 'n cells', 'passes through the centers'
+              ' of a row of cells'),
+    'between': ('bfile-hole-free-axis-between-cells.txt', '2n cells', 'passes between two rows'
+                ' of cells'),
+}
+
+
+def axis(rows, parts_name, centers_name, bfile_dir=None):
+    """A056879 split by its axis: through cell centers, (M-cells - B-cell - B-edge)/2, and
+    between cells, (M-between - B-vertex - B-edge)/2, with B-edge in one orientation. Checks
+    M-cells + M-between = M and that the two halves sum to A056879. Exits 1 on a failure."""
+    with open(parts_name) as f:
+        lines = f.read().split('# by spine')[0].splitlines()
+    parts = {r[0]: r for r in (list(map(int, l.split())) for l in lines if l.strip() and not l.startswith('#'))}
+    centers = components(centers_name)
+    bad, out = [], {'cells': {}, 'between': {}}
+    for n in sorted(set(rows) & set(parts) & set(centers)):
+        if n == 0:
+            continue
+        M = rows[n][4]
+        m_cells, m_between = parts[n][6], parts[n][7]
+        _, ax_cell, ax_edge, ax_vertex, _, _, all_cell, all_vertex = centers[n]
+        b_ax, b_all = ax_cell + 2 * ax_edge + ax_vertex, all_cell + all_vertex
+        a879, r0 = divmod(M - 2 * ((b_ax - b_all) // 2) - b_all, 2)
+        cells, r1 = divmod(m_cells - ax_cell - ax_edge, 2)
+        between, r2 = divmod(m_between - ax_vertex - ax_edge, 2)
+        if m_cells + m_between != M or any((r0, r1, r2)) or min(cells, between) < 0 \
+                or cells + between != a879 or (n % 2 and between):
+            bad.append(n)
+        out['cells'][n], out['between'][n] = cells, between
+        print(n, cells, between)
+    print('all agree' if not bad else f'DIFFER at n = {bad}')
+    if bfile_dir and not bad:
+        top = max(out['cells'])
+        for key, (name, size, where) in AXIS_FILES.items():
+            terms = out[key] if key == 'cells' else {k // 2: v for k, v in out[key].items() if k % 2 == 0}
+            last = max(terms)
+            with open(Path(bfile_dir) / name, 'w') as f:
+                f.write(f'# Number of polyominoes without holes with {size} and exactly one line of'
+                        f' reflection symmetry, where that line is parallel to the grid and {where},'
+                        f' n = 1..{last}, from the n = {top} run of the program at {AXIS_URL}\n')
+                f.writelines(f'{k} {terms[k]}\n' for k in range(1, last + 1))
+            print(f'wrote {Path(bfile_dir) / name}')
+    return bad
+
+
 if __name__ == '__main__':
     cmd, rows = sys.argv[1], components(sys.argv[2])
+    if cmd == 'axis':
+        rest = sys.argv[3:]
+        out_dir = rest[rest.index('--bfile') + 1] if '--bfile' in rest else None
+        sys.exit(1 if axis(rows, rest[0], rest[1], out_dir) else 0)
     {'mason': lambda: mason(rows), 'subgroups': lambda: subgroups(rows),
      'residues': lambda: residues(rows, sys.argv[3]), 'crt': lambda: crt(rows, sys.argv[3:]),
      'compare': lambda: compare(rows),

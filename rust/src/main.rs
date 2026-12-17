@@ -102,7 +102,12 @@ enum Command {
     },
     /// Print n and the fixed hole-free polyominoes symmetric under both axis mirrors, both
     /// diagonal mirrors and all eight symmetries, for n = 0..=N.
-    Groups { n: usize },
+    Groups {
+        n: usize,
+        /// Print each group's counts by center instead (edge midpoint in one orientation).
+        #[arg(long)]
+        centers: bool,
+    },
     /// Print the brute-force counts n, F, a(n), R2, R4, M, D for n = 1..=N (small N only).
     Brute { n: usize },
 }
@@ -462,12 +467,23 @@ fn main() -> ExitCode {
             Err(e) => exit(Err(e)),
         },
         Command::Parts { dirs } => exit(combine::parts(&dirs).map(|p| print_parts(&p))),
-        Command::Groups { n } => {
+        Command::Groups { n, centers } => {
             let t = Instant::now();
             let g = search::groups(n);
             eprintln!("# group searches {:.1}s", t.elapsed().as_secs_f64());
+            if centers {
+                println!(
+                    "# w ax-cell ax-edge ax-vertex dg-cell dg-vertex all-cell all-vertex \
+                     (ax-edge in one orientation: B_ax = ax-cell + 2 ax-edge + ax-vertex)"
+                );
+            }
             for w in 0..=n {
-                println!("{w} {} {} {}", g.b_ax[w], g.b_dg[w], g.b_all[w]);
+                if centers {
+                    let row: Vec<String> = g.by_center.iter().map(|c| c[w].to_string()).collect();
+                    println!("{w} {}", row.join(" "));
+                } else {
+                    println!("{w} {} {} {}", g.b_ax[w], g.b_dg[w], g.b_all[w]);
+                }
             }
             ExitCode::SUCCESS
         }

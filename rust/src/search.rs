@@ -469,6 +469,8 @@ pub struct Groups {
     pub b_dg: Vec<u64>,
     /// All eight symmetries of the square.
     pub b_all: Vec<u64>,
+    /// Each center's job in `group_jobs` order, the edge-midpoint job in one orientation.
+    pub by_center: Vec<Vec<u64>>,
 }
 
 /// The searches over groups: for each group and each center its half-turn allows, the group's
@@ -498,17 +500,24 @@ fn group_jobs() -> Vec<(usize, Job)> {
 /// Runs the searches over groups, in parallel and each whole.
 pub fn groups(n: usize) -> Groups {
     let jobs = group_jobs();
-    let counts: Vec<(usize, Vec<u64>)> = jobs
+    let raw: Vec<Vec<u64>> = jobs
         .par_iter()
-        .enumerate()
-        .map(|(i, (group, job))| {
+        .map(|(_, job)| {
             let orbits = Orbits::new(n, &job.gens);
             let mut walker = Walker::new(&orbits, usize::MAX, 1, 0);
             let (core, forbid) = &job.runs[0];
             walker.run(core, forbid);
-            // The edge-midpoint job (1) stands for both orientations.
+            walker.counts.clone()
+        })
+        .collect();
+    // The edge-midpoint job (1) stands for both orientations.
+    let counts: Vec<(usize, Vec<u64>)> = jobs
+        .iter()
+        .zip(&raw)
+        .enumerate()
+        .map(|(i, ((group, _), c))| {
             let k = if i == 1 { 2 } else { 1 };
-            (*group, walker.counts.iter().map(|c| k * c).collect())
+            (*group, c.iter().map(|x| k * x).collect())
         })
         .collect();
     let sum = |g: usize| {
@@ -522,5 +531,6 @@ pub fn groups(n: usize) -> Groups {
         b_ax: sum(0),
         b_dg: sum(1),
         b_all: sum(2),
+        by_center: raw,
     }
 }

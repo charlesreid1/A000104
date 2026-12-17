@@ -1,0 +1,26 @@
+# Number of polyominoes without holes with 2n cells and exactly one line of reflection symmetry, where that line is parallel to the grid and passes between two rows of cells, n = 1..25, from the n = 50 run of the program at https://github.com/charlesreid1/A000104
+1 0
+2 0
+3 2
+4 7
+5 28
+6 97
+7 348
+8 1226
+9 4385
+10 15744
+11 57070
+12 208175
+13 764488
+14 2822702
+15 10474284
+16 39033794
+17 146022136
+18 548102576
+19 2063564623
+20 7790247243
+21 29481388082
+22 111817288371
+23 424960969855
+24 1618055701931
+25 6171302300386
