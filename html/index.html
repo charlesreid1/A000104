@@ -2658,6 +2658,13 @@ function srAll(){
   });
 }
 stepper('srAllDn', 'srAllUp', () => SR.allN, v => { SR.allN = v; srAll(); }, () => 4, () => 24);
+// starting job, n and steps a second from the URL, e.g. ?job=mc&n=11&steps=10#search
+{
+  const q = new URLSearchParams(location.search), j = JOBS(4).findIndex(x => x.id === q.get('job')), n = Number(q.get('n')), v = q.get('steps');
+  if (j >= 0) SR.job = j;
+  if (Number.isInteger(n) && n >= 3 && n <= 16){ SR.N = n; $('srN').textContent = n; }
+  if ([...$('srTempo').querySelectorAll('button')].some(b => b.dataset.v === v)){ SR.tempo = Number(v); SR.acc = 1; setSeg($('srTempo'), v); }
+}
 
 /* ================= BAY 08 RESIDUES ================= */
 const RS = {n: 50, which: 'F'};
