@@ -372,7 +372,7 @@ input[type=range]{width:100%;accent-color:var(--amber)}
 .foot kbd{text-transform:none}
 
 /* reduced motion: stop decorative motion, keep the content */
-.reduced .led,.reduced .l-scan,.reduced .cursor,.reduced .mimic .flow,.reduced .tile.flash,.reduced .tube-inner{animation:none!important}
+.reduced .led,.reduced .l-scan,.reduced .cursor,.reduced .mimic .flow,.reduced .tile.flash,.reduced .tube-inner,.reduced .cores figure{animation:none!important}
 .reduced .l-hum{display:none}
 .reduced .guard{transition:none}
 .reduced .tile.flash{background-image:repeating-linear-gradient(45deg,rgba(255,82,64,.6) 0 6px,rgba(255,82,64,.22) 6px 12px)}
@@ -502,7 +502,9 @@ a.ref:hover .pg{color:var(--amber)}
 .cores{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 @media (max-width:760px){.cores{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cores figure{margin:0;border:1px solid var(--hair);background:var(--well);border-radius:3px;padding:6px 6px 5px;cursor:pointer}
-.cores figure[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--amber-lo)}
+.cores figure[aria-pressed="true"]{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber),0 0 14px 3px rgba(255,179,71,.45);animation:coreGlow 2.4s ease-in-out infinite}
+.cores figure[aria-pressed="true"] figcaption b{color:var(--amber)}
+@keyframes coreGlow{50%{box-shadow:0 0 0 1px var(--amber),0 0 24px 7px rgba(255,179,71,.7)}}
 .cores canvas{width:100%;aspect-ratio:1;display:block}
 .cores figcaption{font:10px/1.35 var(--mono);color:var(--dim);margin-top:4px}
 .cores figcaption b{display:block;font-weight:400;color:var(--ink);letter-spacing:.08em}

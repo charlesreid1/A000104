@@ -22,13 +22,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/configure-pages@v6
-      # the page links ../tex/a000104.pdf (right in a checkout); on the site
-      # the PDF sits at tex/a000104.pdf next to index.html
+      # the pages link ../tex/*.pdf (right in a checkout); on the site the PDFs
+      # sit in tex/ next to index.html and index2.html
       - run: |
           mkdir -p _site/tex
           cp -R html/. _site/
-          cp tex/a000104.pdf _site/tex/
-          sed -i 's#\.\./tex/a000104\.pdf#tex/a000104.pdf#g' _site/index.html
+          cp tex/*.pdf _site/tex/
+          sed -i 's#\.\./tex/#tex/#g' _site/*.html
+          if grep -n '\.\./' _site/*.html; then echo "parent-relative link left in the site pages"; exit 1; fi
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
